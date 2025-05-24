@@ -46,6 +46,10 @@ export const Utilizator = sequelize.define("Utilizator", {
   prenume: { type: DataTypes.STRING, allowNull: false },
   email: { type: DataTypes.STRING, allowNull: false, unique: true },
   parola: { type: DataTypes.STRING, allowNull: false },
+  tara:         { type: DataTypes.STRING, allowNull: true },
+  oras:         { type: DataTypes.STRING, allowNull: true },
+  strada:       { type: DataTypes.STRING, allowNull: true },
+  cod_postal:   { type: DataTypes.STRING, allowNull: true },
 
   tip: { // firma sau persoana
     type: DataTypes.ENUM("firma", "persoana"),
@@ -107,6 +111,24 @@ Factura.belongsTo(Utilizator, { foreignKey: 'emitent_id', as: 'Emitent' });
 Factura.belongsTo(Utilizator, { foreignKey: 'destinatar_id', as: 'Destinatar' });
 Factura.hasMany(FacturaItem, { foreignKey: 'factura_id' });
 FacturaItem.belongsTo(Factura, { foreignKey: 'factura_id' });
+
+
+// ===============================
+// PROTECTIE JWT
+// ===============================
+const verificaToken = (req, res, next) => {
+  const token = req.headers.authorization?.split(' ')[1];
+  if (!token) return res.status(403).json({ message: "Token lipsă." });
+
+  try {
+    const decoded = jwt.verify(token, SECRET_KEY);
+    req.utilizator = decoded;
+    next();
+  } catch (err) {
+    res.status(401).json({ message: "Token invalid!" });
+  }//Extrage tokenul din antetul HTTP, Dacă e valid → atașează datele userului la request (req.utilizator)
+};
+
 
 // ===============================
 // AUTENTIFICARE SIMPLĂ http://localhost:3000/login
@@ -249,28 +271,67 @@ app.delete('/sterge-utilizator/:id', async (req, res) => {
   }
 });
 
-// ===============================
-// PROTECTIE JWT
-// ===============================
-const verificaToken = (req, res, next) => {
-  const token = req.headers.authorization?.split(' ')[1];
-  if (!token) return res.status(403).json({ message: "Token lipsă." });
+app.post('/adauga-factura', verificaToken, async (req, res) => {
+  const {
+    destinatarEmail,
+    data_scadenta,
+    descriere,
+    cantitate,
+    pret_unitar
+  } = req.body;
 
   try {
-    const decoded = jwt.verify(token, SECRET_KEY);
-    req.utilizator = decoded;
-    next();
-  } catch (err) {
-    res.status(401).json({ message: "Token invalid!" });
-  }//Extrage tokenul din antetul HTTP, Dacă e valid → atașează datele userului la request (req.utilizator)
-};
+    const destinatar = await Utilizator.findOne({ where: { email: destinatarEmail } });
 
-// ===============================
-// ENDPOINT TEST
-// ===============================
-app.get('/', (req, res) => {
-  res.send('Serverul de facturare funcționează! 🚀');
+    if (!destinatar) {
+      return res.status(404).json({ message: "Destinatarul nu există." });
+    }
+
+    const cod = "XM" + Math.floor(1000 + Math.random() * 9000);
+    const suma_totala = cantitate * pret_unitar;
+    const factura = await Factura.create({
+      cod,
+      emitent_id: req.utilizator.id,
+      destinatar_id: destinatar.id,
+      data_emitere: new Date(),
+      data_scadenta,
+      suma_totala,
+      status: 'pending',
+    });
+
+    await FacturaItem.create({
+      factura_id: factura.id,
+      descriere,
+      cantitate,
+      pret_unitar
+    });
+
+    res.status(201).json({ message: "Factură creată cu succes!", factura });
+  } catch (err) {
+    console.error("Eroare creare factură:", err);
+    res.status(500).json({ message: "Eroare la server!" });
+  }
 });
+
+app.get('/facturile-mele', verificaToken, async (req, res) => {
+  try {
+    const facturi = await Factura.findAll({
+      where: { emitent_id: req.utilizator.id },
+      include: [
+        { model: Utilizator, as: 'Destinatar', attributes: ['nume', 'prenume', 'nume_firma'] }
+      ],
+      order: [['data_emitere', 'DESC']]
+    });
+
+    res.json(facturi);
+  } catch (err) {
+    console.error("Eroare la preluarea facturilor:", err);
+    res.status(500).json({ message: "Eroare la server!" });
+  }
+});
+
+
+
 
 // ===============================
 // PORNIRE SERVER

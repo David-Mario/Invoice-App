@@ -2,6 +2,7 @@ import Welcome from "../pages/Welcome";
 import Login from "../pages/Login";
 import SignUp from "../pages/SignUp";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
+import PaginaPrincipala from "../pages/PaginaPrincipala";
 
 const AppRoutes = () => {
   return (
@@ -10,6 +11,7 @@ const AppRoutes = () => {
         <Route path="/" element={<Welcome />} />
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<SignUp />} />
+        <Route path="/pagina-principala" element={<PaginaPrincipala />} />
       </Routes>
     </BrowserRouter>
   );

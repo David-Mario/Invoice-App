@@ -29,7 +29,7 @@ function Login() {
       }
 
       localStorage.setItem("token", data.token);
-      navigate("/dashboard"); // Redirectează după login (poți schimba ruta)
+      navigate("/pagina-principala"); // Redirectează după login (poți schimba ruta)
     } catch (err) {
       setEroare("Eroare de rețea");
       console.error(err);
