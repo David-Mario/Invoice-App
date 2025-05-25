@@ -13,15 +13,16 @@ const SECRET_KEY = "facturare_secret_key";//Definesc o cheie secretă pentru cri
 
 // 🔧 Conectare la MySQL + creare DB dacă nu există
 const connection = await mysql.createConnection({
-  host: "localhost",
+  host: "127.0.0.1",
   user: "root",
-  password: "ana",
+  password: "david",
+  port: 3306,
 });
 await connection.query("CREATE DATABASE IF NOT EXISTS facturaredb");
 await connection.end();
 
 // 🔧 Configurare Sequelize
-const sequelize = new Sequelize('facturaredb', 'root', 'ana', {
+const sequelize = new Sequelize('facturaredb', 'root', 'david', {
   host: 'localhost',
   dialect: 'mysql',
 });//Ma conectez cu Sequelize la facturaredb

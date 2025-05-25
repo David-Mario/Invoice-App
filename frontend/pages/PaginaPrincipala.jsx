@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "../styles/PaginaPrincipala.css";
+import settingsIcon from "../images/settings_icon.png";
+import noPfp from "../images/no_pfp.png";
+
 
 function PaginaPrincipala() {
   const [facturi, setFacturi] = useState([]);
@@ -124,13 +127,13 @@ function PaginaPrincipala() {
       <div className="sidebar">
         <div className="sidebar-content">
           <img
-            src="/images/settings_icon.png"
+            src={settingsIcon}
             alt="Setări"
             className="icon-settings"
           />
         </div>
         <div className="sidebar-footer">
-          <img src="/images/no_pfp.png" alt="Profil" className="icon-profil" />
+          <img src= {noPfp} alt="Profil" className="icon-profil" />
         </div>
       </div>
       <div className="pagina-container">

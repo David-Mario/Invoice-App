@@ -1,3 +1,15 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body, html {
+  background-color: #141625;
+  height: 100%;
+}
+
+
 .pagina-container {
   background-color: #141625;
   color: white;
@@ -15,7 +27,8 @@
 }
 
 .container-lista-facturi {
-  width: 1500px;
+  max-width: 100%;
+  margin: 0 auto;
 }
 
 .pagina-header p {
@@ -223,3 +236,4 @@
   cursor: pointer;
   border: 2px solid #444;
 }
+
