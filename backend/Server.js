@@ -331,6 +331,23 @@ app.get('/facturile-mele', verificaToken, async (req, res) => {
 });
 
 
+app.get('/facturile-primite', verificaToken, async (req, res) => {
+  try {
+    const facturi = await Factura.findAll({
+      where: { destinatar_id: req.utilizator.id },
+      include: [
+        { model: Utilizator, as: 'Emitent', attributes: ['nume', 'prenume', 'nume_firma'] }
+      ],
+      order: [['data_emitere', 'DESC']]
+    });
+
+    res.json(facturi);
+  } catch (err) {
+    console.error("Eroare la facturile primite:", err);
+    res.status(500).json({ message: "Eroare la server!" });
+  }
+});
+
 
 
 // ===============================
