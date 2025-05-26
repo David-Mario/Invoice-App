@@ -5,6 +5,10 @@
   text-align: center;
 }
 
+.signup-container h2 {
+  color: white;
+}
+
 .signup-form {
   display: flex;
   flex-direction: column;

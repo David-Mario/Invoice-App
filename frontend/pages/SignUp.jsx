@@ -10,7 +10,7 @@ function SignUp() {
     email: "",
     parola: "",
     confirmaParola: "",
-    tip: "persoana",
+    tip: "firma",
     nume_firma: "",
     cui: "",
     cod: "",
@@ -115,21 +115,21 @@ function SignUp() {
           onChange={handleChange}
         />
         <select name="tip" value={form.tip} onChange={handleChange}>
-          <option value="persoana">Persoană fizică</option>
-          <option value="firma">Firmă</option>
+          <option value="firma">Persoană juridică</option>
+          <option value="pfa">Persoană fizică autorizată</option>
         </select>
 
-        {form.tip === "firma" && (
+        {(form.tip === "firma" || form.tip === "pfa") && (
           <>
             <input
               name="nume_firma"
-              placeholder="Nume firmă"
+              placeholder="Nume firmă / PFA"
               value={form.nume_firma}
               onChange={handleChange}
             />
             <input
               name="cui"
-              placeholder="CUI"
+              placeholder="CUI / CIF"
               value={form.cui}
               onChange={handleChange}
             />

@@ -4,7 +4,6 @@ import "../styles/PaginaPrincipala.css";
 import settingsIcon from "../images/settings_icon.png";
 import noPfp from "../images/no_pfp.png";
 
-
 function PaginaPrincipala() {
   const [facturi, setFacturi] = useState([]);
   const [facturiPrimite, setFacturiPrimite] = useState([]);
@@ -13,6 +12,8 @@ function PaginaPrincipala() {
   const [form, setForm] = useState({
     destinatarEmail: "",
     nume: "",
+    prenume: "",
+    destinatarCui: "",
     dataScadenta: "",
     descriere: "",
     cantitate: "",
@@ -44,23 +45,23 @@ function PaginaPrincipala() {
       .catch((err) => console.error("Eroare la facturile primite:", err));
   };
 
-  // const incarcaProfil = () => {
-  //   fetch("http://localhost:3000/profil", {
-  //     headers: { Authorization: `Bearer ${token}` },
-  //   })
-  //     .then((r) => r.json())
-  //     .then((data) => {
-  //       setProfil(data);
-  //       setForm((prev) => ({
-  //         ...prev,
-  //         strada: data.strada || "",
-  //         oras: data.oras || "",
-  //         cod_postal: data.cod_postal || "",
-  //         tara: data.tara || "",
-  //       }));
-  //     })
-  //     .catch((err) => console.error("Eroare la profil:", err));
-  // };
+  const incarcaProfil = () => {
+    fetch("http://localhost:3000/profil", {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then((r) => r.json())
+      .then((data) => {
+        setProfil(data);
+        setForm((prev) => ({
+          ...prev,
+          strada: data.strada || "",
+          oras: data.oras || "",
+          cod_postal: data.cod_postal || "",
+          tara: data.tara || "",
+        }));
+      })
+      .catch((err) => console.error("Eroare la profil:", err));
+  };
 
   useEffect(() => {
     if (!token) {
@@ -70,7 +71,7 @@ function PaginaPrincipala() {
 
     incarcaFacturi();
     incarcaFacturiPrimite();
-    // incarcaProfil();
+    incarcaProfil();
   }, [navigate]);
 
   const handleChange = (e) => {
@@ -126,14 +127,10 @@ function PaginaPrincipala() {
     <div className="layout">
       <div className="sidebar">
         <div className="sidebar-content">
-          <img
-            src={settingsIcon}
-            alt="Setări"
-            className="icon-settings"
-          />
+          <img src={settingsIcon} alt="Setări" className="icon-settings" />
         </div>
         <div className="sidebar-footer">
-          <img src= {noPfp} alt="Profil" className="icon-profil" />
+          <img src={noPfp} alt="Profil" className="icon-profil" />
         </div>
       </div>
       <div className="pagina-container">
@@ -226,87 +223,116 @@ function PaginaPrincipala() {
             <div className="popup-factura">
               <h3>Nouă factură</h3>
               <form onSubmit={handleCreeazaFactura}>
-                <h4>Adresa emitent</h4>
-                <input
-                  name="strada"
-                  value={form.strada}
-                  onChange={handleChange}
-                  placeholder="Strada"
-                />
-                <div className="grid-3">
-                  <input
-                    name="oras"
-                    value={form.oras}
-                    onChange={handleChange}
-                    placeholder="Oraș"
-                  />
-                  <input
-                    name="cod_postal"
-                    value={form.cod_postal}
-                    onChange={handleChange}
-                    placeholder="Cod poștal"
-                  />
-                  <input
-                    name="tara"
-                    value={form.tara}
-                    onChange={handleChange}
-                    placeholder="Țara"
-                  />
+                <h4>Emitent</h4>
+                <div className="grid-2-columns">
+                  <div className="emitent-col">
+                    <input
+                      name="strada"
+                      value={form.strada}
+                      onChange={handleChange}
+                      placeholder="Strada"
+                    />
+                    <input
+                      name="oras"
+                      value={form.oras}
+                      onChange={handleChange}
+                      placeholder="Oraș"
+                    />
+                    <div className="row-2">
+                      <input
+                        name="cod_postal"
+                        value={form.cod_postal}
+                        onChange={handleChange}
+                        placeholder="Cod poștal"
+                      />
+                      <input
+                        name="tara"
+                        value={form.tara}
+                        onChange={handleChange}
+                        placeholder="Țara"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="emitent-col">
+                    <input value={profil.nume} disabled placeholder="Nume" />
+                    <input
+                      value={profil.prenume}
+                      disabled
+                      placeholder="Prenume"
+                    />
+                    <input
+                      value={profil.nume_firma}
+                      disabled
+                      placeholder="Nume firmă"
+                    />
+                    <input value={profil.cui} disabled placeholder="CUI" />
+                  </div>
                 </div>
+                <h4>Destinatar & Serviciu</h4>
+                <div className="grid-2-columns">
+                  <div className="emitent-col">
+                    <input
+                      name="nume"
+                      placeholder="Nume client"
+                      value={form.nume}
+                      onChange={handleChange}
+                    />
+                    <input
+                      name="prenume"
+                      placeholder="Prenume client"
+                      value={form.prenume}
+                      onChange={handleChange}
+                    />
+                    <input
+                      name="destinatarCui"
+                      placeholder="CUI client"
+                      value={form.destinatarCui}
+                      onChange={handleChange}
+                    />
+                  </div>
 
-                <h4>Destinatar</h4>
-                <input
-                  name="nume"
-                  placeholder="Nume client"
-                  value={form.nume}
-                  onChange={handleChange}
-                />
-                <input
-                  name="destinatarEmail"
-                  type="email"
-                  placeholder="Email client"
-                  value={form.destinatarEmail}
-                  onChange={handleChange}
-                  required
-                />
-                <label>Data scadență</label>
-                <input
-                  name="dataScadenta"
-                  type="date"
-                  value={form.dataScadenta}
-                  onChange={handleChange}
-                  required
-                />
-
-                <h4>Detalii serviciu</h4>
-                <input
-                  name="descriere"
-                  placeholder="Descriere serviciu/produs"
-                  value={form.descriere}
-                  onChange={handleChange}
-                  required
-                />
-                <div className="grid-2">
-                  <input
-                    name="cantitate"
-                    type="number"
-                    placeholder="Cantitate"
-                    value={form.cantitate}
-                    onChange={handleChange}
-                    required
-                  />
-                  <input
-                    name="pretUnitar"
-                    type="number"
-                    placeholder="Preț unitar"
-                    value={form.pretUnitar}
-                    onChange={handleChange}
-                    step="0.01"
-                    required
-                  />
+                  <div className="emitent-col">
+                    <input
+                      name="descriere"
+                      placeholder="Descriere serviciu/produs"
+                      value={form.descriere}
+                      onChange={handleChange}
+                      required
+                    />
+                    <div className="row-2">
+                      <input
+                        name="cantitate"
+                        type="number"
+                        placeholder="Cantitate"
+                        value={form.cantitate}
+                        onChange={handleChange}
+                        required
+                      />
+                      <input
+                        name="pretUnitar"
+                        type="number"
+                        placeholder="Preț unitar"
+                        value={form.pretUnitar}
+                        onChange={handleChange}
+                        step="0.01"
+                        required
+                      />
+                    </div>
+                  </div>
                 </div>
-
-                <button type="submit">Trimite factura</button>
+                <div className="butoane-popup">
+                  <button type="submit" className="btn-trimite">
+                    Trimite factura
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-anuleaza"
+                    onClick={() => setShowPopup(false)}
+                  >
+                    Anulează
+                  </button>
+                </div>
                 {eroare && <p className="eroare">{eroare}</p>}
               </form>
               <button className="inchide" onClick={() => setShowPopup(false)}>

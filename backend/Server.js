@@ -15,14 +15,14 @@ const SECRET_KEY = "facturare_secret_key";//Definesc o cheie secretă pentru cri
 const connection = await mysql.createConnection({
   host: "127.0.0.1",
   user: "root",
-  password: "david",
+  password: "ana",
   port: 3306,
 });
 await connection.query("CREATE DATABASE IF NOT EXISTS facturaredb");
 await connection.end();
 
 // 🔧 Configurare Sequelize
-const sequelize = new Sequelize('facturaredb', 'root', 'david', {
+const sequelize = new Sequelize('facturaredb', 'root', 'ana', {
   host: 'localhost',
   dialect: 'mysql',
 });//Ma conectez cu Sequelize la facturaredb
@@ -53,7 +53,7 @@ export const Utilizator = sequelize.define("Utilizator", {
   cod_postal:   { type: DataTypes.STRING, allowNull: true },
 
   tip: { // firma sau persoana
-    type: DataTypes.ENUM("firma", "persoana"),
+    type: DataTypes.ENUM("firma", "pfa"),
     allowNull: false
   },
 
@@ -62,11 +62,14 @@ export const Utilizator = sequelize.define("Utilizator", {
     allowNull: true
   },
 
-  cui: { // doar pentru firma
-    type: DataTypes.STRING,
-    allowNull: true,
-    unique: true
-  },
+  cui: {
+  type: DataTypes.STRING,
+  allowNull: true,
+  unique: true,
+  validate: {
+    is: /^\d{6,9}$/i
+  }
+},
 
   cod_verificare: { type: DataTypes.STRING(6), allowNull: true },
   verificat: { type: DataTypes.BOOLEAN, defaultValue: false },
@@ -79,8 +82,8 @@ export const Utilizator = sequelize.define("Utilizator", {
 export const Factura = sequelize.define("Factura", {
   id: { type: DataTypes.INTEGER, autoIncrement: true, primaryKey: true },
   cod: { type: DataTypes.STRING, allowNull: false, unique: true }, // ex: XM9141
-  emitent_id: { type: DataTypes.INTEGER, allowNull: false },
-  destinatar_id: { type: DataTypes.INTEGER, allowNull: false },
+  emitent_cui: { type: DataTypes.STRING, allowNull: false },
+  destinatar_cui: { type: DataTypes.STRING, allowNull: false },
   status: { type: DataTypes.ENUM('draft', 'pending', 'paid', 'overdue'), defaultValue: 'pending' },
   data_emitere: { type: DataTypes.DATEONLY },
   data_scadenta: { type: DataTypes.DATEONLY },
@@ -106,13 +109,39 @@ export const FacturaItem = sequelize.define("FacturaItem", {
 // ===============================
 // RELAȚII
 // ===============================
-Utilizator.hasMany(Factura, { foreignKey: 'emitent_id', as: 'FacturiEmise' });
-Utilizator.hasMany(Factura, { foreignKey: 'destinatar_id', as: 'FacturiPrimite' });
-Factura.belongsTo(Utilizator, { foreignKey: 'emitent_id', as: 'Emitent' });
-Factura.belongsTo(Utilizator, { foreignKey: 'destinatar_id', as: 'Destinatar' });
-Factura.hasMany(FacturaItem, { foreignKey: 'factura_id' });
-FacturaItem.belongsTo(Factura, { foreignKey: 'factura_id' });
+Utilizator.hasMany(Factura, {
+  foreignKey: 'emitent_id',
+  as: 'FacturiEmise',
+  onDelete: 'CASCADE',
+  hooks: true,
+});
 
+Utilizator.hasMany(Factura, {
+  foreignKey: 'destinatar_id',
+  as: 'FacturiPrimite',
+  onDelete: 'CASCADE',
+  hooks: true,
+});
+
+Factura.belongsTo(Utilizator, {
+  foreignKey: 'emitent_id',
+  as: 'Emitent',
+});
+
+Factura.belongsTo(Utilizator, {
+  foreignKey: 'destinatar_id',
+  as: 'Destinatar',
+});
+
+Factura.hasMany(FacturaItem, {
+  foreignKey: 'factura_id',
+  onDelete: 'CASCADE',
+  hooks: true,
+});
+
+FacturaItem.belongsTo(Factura, {
+  foreignKey: 'factura_id',
+});
 
 // ===============================
 // PROTECTIE JWT
@@ -152,7 +181,7 @@ app.post('/login', async (req, res) => {
       return res.status(403).json({ message: 'Contul nu este verificat!' });
     }
 
-    const token = jwt.sign({ id: user.id, email: user.email }, SECRET_KEY, { expiresIn: '2h' });
+    const token = jwt.sign({ id: user.id, email: user.email, cui: user.cui }, SECRET_KEY, { expiresIn: '2h' });
 
     res.json({
       token,
@@ -176,15 +205,18 @@ app.post('/signup', async (req, res) => {
 
   try {
     // Verificăm tipul de persoană
-    if (!["firma", "persoana"].includes(tip)) {
-      return res.status(400).json({ message: "Tipul trebuie să fie 'firma' sau 'persoana'." });
+    if (!["firma", "pfa"].includes(tip)) {
+      return res.status(400).json({ message: "Tipul trebuie să fie 'firma' sau 'pfa'." });
     }
 
     // Validare câmpuri pentru firmă
-    if (tip === "firma") {
-      if (!nume_firma || !cui) {
-        return res.status(400).json({ message: "Pentru firmă, nume_firma și CUI sunt obligatorii!" });
-      }
+    if (!nume_firma || !cui) {
+      return res.status(400).json({ message: "Nume firmă și CUI sunt obligatorii!" });
+    }
+
+    // ✅ Validare CUI între 6 și 9 cifre
+    if (!/^\d{6,9}$/.test(cui)) {
+      return res.status(400).json({ message: "CUI trebuie să conțină între 6 și 9 cifre." });
     }
 
     const dejaExista = await Utilizator.findOne({ where: { email } });
@@ -200,8 +232,8 @@ app.post('/signup', async (req, res) => {
       email,
       parola,
       tip,
-      nume_firma: tip === "firma" ? nume_firma : null,
-      cui: tip === "firma" ? cui : null,
+      nume_firma,
+      cui,
       cod_verificare: cod,
       verificat: false
     });
@@ -217,6 +249,17 @@ app.post('/signup', async (req, res) => {
   } catch (err) {
     console.error("Eroare la înregistrare:", err);
     res.status(500).json({ message: "Eroare la server!" });
+  }
+});
+
+app.get("/profil", verificaToken, async (req, res) => {
+  try {
+    const utilizator = await Utilizator.findByPk(req.utilizator.id);
+    if (!utilizator) return res.status(404).json({ message: "Utilizator inexistent" });
+    res.json(utilizator);
+  } catch (err) {
+    console.error("Eroare la profil:", err);
+    res.status(500).json({ message: "Eroare la server" });
   }
 });
 
@@ -284,16 +327,14 @@ app.post('/adauga-factura', verificaToken, async (req, res) => {
   try {
     const destinatar = await Utilizator.findOne({ where: { email: destinatarEmail } });
 
-    if (!destinatar) {
-      return res.status(404).json({ message: "Destinatarul nu există." });
+    if (!destinatar || !destinatar.cui) {
+      return res.status(404).json({ message: "Destinatarul nu are CUI valid." });
     }
 
-    const cod = "XM" + Math.floor(1000 + Math.random() * 9000);
-    const suma_totala = cantitate * pret_unitar;
     const factura = await Factura.create({
       cod,
-      emitent_id: req.utilizator.id,
-      destinatar_id: destinatar.id,
+      emitent_cui: req.utilizator.cui, // adaugă cui în JWT dacă nu e deja
+      destinatar_cui: destinatar.cui,
       data_emitere: new Date(),
       data_scadenta,
       suma_totala,

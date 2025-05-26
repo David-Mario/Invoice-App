@@ -8,6 +8,10 @@
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
 }
 
+.login-container h2 {
+  color: white;
+}
+
 .login-form input {
   display: block;
   width: 100%;
@@ -61,6 +65,7 @@
 .signup-link p {
   margin: 0;
   font-size: 0.95rem;
+  color: white;
 }
 
 .signup-link button {

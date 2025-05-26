@@ -1,6 +1,14 @@
 .welcome-container {
   text-align: center;
   padding: 3rem;
+}  
+
+.welcome-container h1 {
+  color: white;
+}
+
+.welcome-container p {
+  color: white;
 }
 
 .welcome-button-wrapper {
