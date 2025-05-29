@@ -14,7 +14,6 @@ function PaginaPrincipala() {
     nume: "",
     prenume: "",
     destinatarCui: "",
-    dataScadenta: "",
     descriere: "",
     cantitate: "",
     pretUnitar: "",
@@ -89,7 +88,6 @@ function PaginaPrincipala() {
         },
         body: JSON.stringify({
           destinatarEmail: form.destinatarEmail,
-          data_scadenta: form.dataScadenta,
           descriere: form.descriere,
           cantitate: parseInt(form.cantitate),
           pret_unitar: parseFloat(form.pretUnitar),
@@ -105,7 +103,6 @@ function PaginaPrincipala() {
       setForm({
         destinatarEmail: "",
         nume: "",
-        dataScadenta: "",
         descriere: "",
         cantitate: "",
         pretUnitar: "",
@@ -153,7 +150,6 @@ function PaginaPrincipala() {
             <>
               <div className="facturi-head">
                 <span>#Cod</span>
-                <span>Scadență</span>
                 <span>Destinatar</span>
                 <span>Sumă</span>
                 <span>Status</span>
@@ -161,13 +157,15 @@ function PaginaPrincipala() {
               <div className="facturi-lista">
                 {facturi.map((factura) => (
                   <div className="factura-card" key={factura.id}>
-                    <div className="cod-factura">#{factura.cod}</div>
-                    <div className="scadenta">
-                      {new Date(factura.data_scadenta).toLocaleDateString()}
+                    <div className="cod-factura">
+                      #{factura.serie_factura}
+                      {factura.numar_factura}
                     </div>
                     <div className="destinatar">
                       {factura.Destinatar?.nume_firma ||
-                        `${factura.Destinatar?.nume} ${factura.Destinatar?.prenume}`}
+                        `${factura.Destinatar?.nume || ""} ${
+                          factura.Destinatar?.prenume || ""
+                        }`}
                     </div>
                     <div className="suma">
                       RON {factura.suma_totala.toFixed(2)}
@@ -188,7 +186,6 @@ function PaginaPrincipala() {
             <>
               <div className="facturi-head">
                 <span>#Cod</span>
-                <span>Scadență</span>
                 <span>Emitent</span>
                 <span>Sumă</span>
                 <span>Status</span>
@@ -196,13 +193,15 @@ function PaginaPrincipala() {
               <div className="facturi-lista">
                 {facturiPrimite.map((factura) => (
                   <div className="factura-card" key={factura.id}>
-                    <div className="cod-factura">#{factura.cod}</div>
-                    <div className="scadenta">
-                      {new Date(factura.data_scadenta).toLocaleDateString()}
+                    <div className="cod-factura">
+                      #{factura.serie_factura}
+                      {factura.numar_factura}
                     </div>
                     <div className="destinatar">
                       {factura.Emitent?.nume_firma ||
-                        `${factura.Emitent?.nume} ${factura.Emitent?.prenume}`}
+                        `${factura.Emitent?.nume || ""} ${
+                          factura.Emitent?.prenume || ""
+                        }`}
                     </div>
                     <div className="suma">
                       RON {factura.suma_totala.toFixed(2)}
@@ -221,123 +220,41 @@ function PaginaPrincipala() {
         {showPopup && (
           <div className="popup-overlay">
             <div className="popup-factura">
-              <h3>Nouă factură</h3>
-              <form onSubmit={handleCreeazaFactura}>
-                <h4>Emitent</h4>
-                <div className="grid-2-columns">
-                  <div className="emitent-col">
-                    <input
-                      name="strada"
-                      value={form.strada}
-                      onChange={handleChange}
-                      placeholder="Strada"
-                    />
-                    <input
-                      name="oras"
-                      value={form.oras}
-                      onChange={handleChange}
-                      placeholder="Oraș"
-                    />
-                    <div className="row-2">
-                      <input
-                        name="cod_postal"
-                        value={form.cod_postal}
-                        onChange={handleChange}
-                        placeholder="Cod poștal"
-                      />
-                      <input
-                        name="tara"
-                        value={form.tara}
-                        onChange={handleChange}
-                        placeholder="Țara"
-                      />
-                    </div>
-                  </div>
+              <h3>Introduceți CUI-ul beneficiarului</h3>
+              <input
+                name="destinatarCui"
+                placeholder="CUI client"
+                value={form.destinatarCui}
+                onChange={handleChange}
+              />
+              <div className="butoane-popup">
+                <button
+                  className="btn-trimite"
+                  onClick={async () => {
+                    const r = await fetch(`http://localhost:3000/utilizatori`);
+                    const data = await r.json();
+                    const exista = data.find(
+                      (u) => u.cui === form.destinatarCui
+                    );
 
-                  <div className="emitent-col">
-                    <input value={profil.nume} disabled placeholder="Nume" />
-                    <input
-                      value={profil.prenume}
-                      disabled
-                      placeholder="Prenume"
-                    />
-                    <input
-                      value={profil.nume_firma}
-                      disabled
-                      placeholder="Nume firmă"
-                    />
-                    <input value={profil.cui} disabled placeholder="CUI" />
-                  </div>
-                </div>
-                <h4>Destinatar & Serviciu</h4>
-                <div className="grid-2-columns">
-                  <div className="emitent-col">
-                    <input
-                      name="nume"
-                      placeholder="Nume client"
-                      value={form.nume}
-                      onChange={handleChange}
-                    />
-                    <input
-                      name="prenume"
-                      placeholder="Prenume client"
-                      value={form.prenume}
-                      onChange={handleChange}
-                    />
-                    <input
-                      name="destinatarCui"
-                      placeholder="CUI client"
-                      value={form.destinatarCui}
-                      onChange={handleChange}
-                    />
-                  </div>
-
-                  <div className="emitent-col">
-                    <input
-                      name="descriere"
-                      placeholder="Descriere serviciu/produs"
-                      value={form.descriere}
-                      onChange={handleChange}
-                      required
-                    />
-                    <div className="row-2">
-                      <input
-                        name="cantitate"
-                        type="number"
-                        placeholder="Cantitate"
-                        value={form.cantitate}
-                        onChange={handleChange}
-                        required
-                      />
-                      <input
-                        name="pretUnitar"
-                        type="number"
-                        placeholder="Preț unitar"
-                        value={form.pretUnitar}
-                        onChange={handleChange}
-                        step="0.01"
-                        required
-                      />
-                    </div>
-                  </div>
-                </div>
-                <div className="butoane-popup">
-                  <button type="submit" className="btn-trimite">
-                    Trimite factura
-                  </button>
-                  <button
-                    type="button"
-                    className="btn-anuleaza"
-                    onClick={() => setShowPopup(false)}
-                  >
-                    Anulează
-                  </button>
-                </div>
-                {eroare && <p className="eroare">{eroare}</p>}
-              </form>
-              <button className="inchide" onClick={() => setShowPopup(false)}>
-                ✖
-              </button>
+                    if (exista) {
+                      navigate(`/adauga-factura/${form.destinatarCui}`);
+                    } else {
+                      setEroare("CUI invalid!");
+                      setTimeout(() => setEroare(""), 3000);
+                    }
+                  }}
+                >
+                  Continuă
+                </button>
+                <button
+                  className="btn-anuleaza"
+                  onClick={() => setShowPopup(false)}
+                >
+                  Anulează
+                </button>
+              </div>
+              {eroare && <p className="eroare">{eroare}</p>}
             </div>
           </div>
         )}

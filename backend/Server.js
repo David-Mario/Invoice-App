@@ -47,32 +47,39 @@ export const Utilizator = sequelize.define("Utilizator", {
   prenume: { type: DataTypes.STRING, allowNull: false },
   email: { type: DataTypes.STRING, allowNull: false, unique: true },
   parola: { type: DataTypes.STRING, allowNull: false },
+
   tara:         { type: DataTypes.STRING, allowNull: true },
   oras:         { type: DataTypes.STRING, allowNull: true },
   strada:       { type: DataTypes.STRING, allowNull: true },
   cod_postal:   { type: DataTypes.STRING, allowNull: true },
 
-  tip: { // firma sau persoana
+  localitate:   { type: DataTypes.STRING, allowNull: true },
+  adresa_completa: { type: DataTypes.STRING, allowNull: true },
+  judet:        { type: DataTypes.STRING, allowNull: true },
+  telefon:      { type: DataTypes.STRING, allowNull: true },
+  numar_onrc:   { type: DataTypes.STRING, allowNull: true },
+
+  tip: {
     type: DataTypes.ENUM("firma", "pfa"),
     allowNull: false
   },
 
-  nume_firma: { // doar pentru firma
+  nume_firma: {
     type: DataTypes.STRING,
     allowNull: true
   },
 
   cui: {
-  type: DataTypes.STRING,
-  allowNull: true,
-  unique: true,
-  validate: {
-    is: /^\d{6,9}$/i
-  }
-},
+    type: DataTypes.STRING,
+    allowNull: false,
+    unique: true,
+    validate: {
+      is: /^\d{6,9}$/i
+    }
+  },
 
   cod_verificare: { type: DataTypes.STRING(6), allowNull: true },
-  verificat: { type: DataTypes.BOOLEAN, defaultValue: false },
+  verificat: { type: DataTypes.BOOLEAN, defaultValue: false }
 }, {
   timestamps: true,
   freezeTableName: true
@@ -81,13 +88,39 @@ export const Utilizator = sequelize.define("Utilizator", {
 // 🧾 Factura
 export const Factura = sequelize.define("Factura", {
   id: { type: DataTypes.INTEGER, autoIncrement: true, primaryKey: true },
-  cod: { type: DataTypes.STRING, allowNull: false, unique: true }, // ex: XM9141
+
+  // Identificatori unici
+  serie_factura: { type: DataTypes.STRING(2), allowNull: false },  // ex: "FA"
+  numar_factura: { type: DataTypes.INTEGER, allowNull: false },    // autoincrement per emitent
+
   emitent_cui: { type: DataTypes.STRING, allowNull: false },
   destinatar_cui: { type: DataTypes.STRING, allowNull: false },
-  status: { type: DataTypes.ENUM('draft', 'pending', 'paid', 'overdue'), defaultValue: 'pending' },
+
+  status: {
+    type: DataTypes.ENUM('draft', 'pending', 'paid', 'overdue'),
+    defaultValue: 'pending'
+  },
+
   data_emitere: { type: DataTypes.DATEONLY },
-  data_scadenta: { type: DataTypes.DATEONLY },
   suma_totala: { type: DataTypes.FLOAT, allowNull: false },
+
+  platitor_tva: { type: DataTypes.BOOLEAN, defaultValue: false },
+  cota_tva: {
+    type: DataTypes.ENUM('nu_e_cazul', '19'),
+    defaultValue: 'nu_e_cazul'
+  },
+
+  banca_emitent: { type: DataTypes.STRING, allowNull: true },
+
+  modalitate_plata: {
+    type: DataTypes.ENUM('virament', 'numerar'),
+    allowNull: true
+  },
+
+  numar_chitanta: {
+    type: DataTypes.INTEGER,
+    allowNull: true
+  }
 }, {
   timestamps: true,
   freezeTableName: true
@@ -100,7 +133,10 @@ export const FacturaItem = sequelize.define("FacturaItem", {
   descriere: { type: DataTypes.STRING, allowNull: false },
   cantitate: { type: DataTypes.INTEGER, allowNull: false },
   pret_unitar: { type: DataTypes.FLOAT, allowNull: false },
-  tva_percent: { type: DataTypes.FLOAT, allowNull: false, defaultValue: 19 }
+  tva_percent: { type: DataTypes.FLOAT, allowNull: false, defaultValue: 19 },
+  detalii: { type: DataTypes.TEXT }, // alte detalii servicii
+  valoare_tva: { type: DataTypes.FLOAT },
+  valoare_totala: { type: DataTypes.FLOAT }, // se calculează: cantitate * pret_unitar * 1.19
 }, {
   timestamps: false,
   freezeTableName: true
@@ -109,29 +145,20 @@ export const FacturaItem = sequelize.define("FacturaItem", {
 // ===============================
 // RELAȚII
 // ===============================
-Utilizator.hasMany(Factura, {
-  foreignKey: 'emitent_id',
-  as: 'FacturiEmise',
-  onDelete: 'CASCADE',
-  hooks: true,
-});
+// Utilizator.hasMany(Factura, {
+//   foreignKey: 'emitent_id',
+//   as: 'FacturiEmise',
+//   onDelete: 'CASCADE',
+//   hooks: true,
+// });
 
-Utilizator.hasMany(Factura, {
-  foreignKey: 'destinatar_id',
-  as: 'FacturiPrimite',
-  onDelete: 'CASCADE',
-  hooks: true,
-});
+// Utilizator.hasMany(Factura, {
+//   foreignKey: 'destinatar_id',
+//   as: 'FacturiPrimite',
+//   onDelete: 'CASCADE',
+//   hooks: true,
+// });
 
-Factura.belongsTo(Utilizator, {
-  foreignKey: 'emitent_id',
-  as: 'Emitent',
-});
-
-Factura.belongsTo(Utilizator, {
-  foreignKey: 'destinatar_id',
-  as: 'Destinatar',
-});
 
 Factura.hasMany(FacturaItem, {
   foreignKey: 'factura_id',
@@ -358,14 +385,26 @@ app.post('/adauga-factura', verificaToken, async (req, res) => {
 app.get('/facturile-mele', verificaToken, async (req, res) => {
   try {
     const facturi = await Factura.findAll({
-      where: { emitent_id: req.utilizator.id },
-      include: [
-        { model: Utilizator, as: 'Destinatar', attributes: ['nume', 'prenume', 'nume_firma'] }
-      ],
+      where: { emitent_cui: req.utilizator.cui },
       order: [['data_emitere', 'DESC']]
     });
 
-    res.json(facturi);
+    // Preia și numele destinatarilor
+    const destinatari = await Utilizator.findAll({
+      where: {
+        cui: facturi.map(f => f.destinatar_cui)
+      },
+      attributes: ['cui', 'nume', 'prenume', 'nume_firma']
+    });
+
+    const destinatarMap = Object.fromEntries(destinatari.map(u => [u.cui, u]));
+
+    const facturiCuDestinatar = facturi.map(f => ({
+      ...f.toJSON(),
+      Destinatar: destinatarMap[f.destinatar_cui] || null
+    }));
+
+    res.json(facturiCuDestinatar);
   } catch (err) {
     console.error("Eroare la preluarea facturilor:", err);
     res.status(500).json({ message: "Eroare la server!" });
@@ -376,20 +415,31 @@ app.get('/facturile-mele', verificaToken, async (req, res) => {
 app.get('/facturile-primite', verificaToken, async (req, res) => {
   try {
     const facturi = await Factura.findAll({
-      where: { destinatar_id: req.utilizator.id },
-      include: [
-        { model: Utilizator, as: 'Emitent', attributes: ['nume', 'prenume', 'nume_firma'] }
-      ],
+      where: { destinatar_cui: req.utilizator.cui },
       order: [['data_emitere', 'DESC']]
     });
 
-    res.json(facturi);
+    // Preia și numele emitentilor
+    const emitenti = await Utilizator.findAll({
+      where: {
+        cui: facturi.map(f => f.emitent_cui)
+      },
+      attributes: ['cui', 'nume', 'prenume', 'nume_firma']
+    });
+
+    const emitentMap = Object.fromEntries(emitenti.map(u => [u.cui, u]));
+
+    const facturiCuEmitent = facturi.map(f => ({
+      ...f.toJSON(),
+      Emitent: emitentMap[f.emitent_cui] || null
+    }));
+
+    res.json(facturiCuEmitent);
   } catch (err) {
     console.error("Eroare la facturile primite:", err);
     res.status(500).json({ message: "Eroare la server!" });
   }
 });
-
 
 
 // ===============================

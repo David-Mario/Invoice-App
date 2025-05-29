@@ -3,6 +3,7 @@ import Login from "../pages/Login";
 import SignUp from "../pages/SignUp";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import PaginaPrincipala from "../pages/PaginaPrincipala";
+import AdaugaFactura from "../pages/AdaugaFactura";
 
 const AppRoutes = () => {
   return (
@@ -12,6 +13,7 @@ const AppRoutes = () => {
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<SignUp />} />
         <Route path="/pagina-principala" element={<PaginaPrincipala />} />
+        <Route path="/adauga-factura/:cui" element={<AdaugaFactura />} />
       </Routes>
     </BrowserRouter>
   );
