@@ -303,3 +303,25 @@ body, html {
   padding: 0.5rem;
   font-size: 15px;
 }
+
+
+.btn-sidebar {
+  background-color: transparent;
+  color: white;
+  border: 1px solid #444;
+  padding: 0.5rem 1rem;
+  margin-top: 1rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: background 0.2s ease;
+}
+
+.btn-sidebar:hover {
+  background-color: #333;
+}
+
+.btn-sidebar.activ {
+  background-color: #7c5dfa;
+  border-color: #7c5dfa;
+}

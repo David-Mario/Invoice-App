@@ -6,6 +6,13 @@
   font-family: 'Segoe UI', sans-serif;
 }
 
+.pagina-factura label {
+  display: block;
+  margin-bottom: 0.3rem;
+  font-weight: 500;
+  color: #333;
+}
+
 .pagina-factura h1 {
   margin-bottom: 2rem;
   font-size: 2rem;
@@ -46,22 +53,49 @@
 .butoane-final {
   display: flex;
   justify-content: space-between;
+  gap: 1rem;
   margin-top: 2rem;
 }
 
 .butoane-final button {
+  flex: 1;
   padding: 0.7rem 1.5rem;
   font-size: 1rem;
   cursor: pointer;
   border: none;
   border-radius: 5px;
+  background-color: #f0f0f0;
 }
 
-.btn-anuleaza {
+.butoane-final .btn-salveaza {
+  background-color: #4caf50;
+  color: white;
+}
+
+.butoane-final .btn-anuleaza {
   background-color: #ccc;
 }
 
-.btn-salveaza {
-  background-color: #4caf50;
-  color: white;
+.linie-formular {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.camp {
+  flex: 1;
+  min-width: 200px;
+}
+
+.grid-servicii {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+}
+
+@media (max-width: 768px) {
+  .grid-servicii {
+    grid-template-columns: 1fr;
+  }
 }

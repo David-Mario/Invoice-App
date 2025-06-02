@@ -8,6 +8,7 @@ function PaginaPrincipala() {
   const [facturi, setFacturi] = useState([]);
   const [facturiPrimite, setFacturiPrimite] = useState([]);
   const [showPopup, setShowPopup] = useState(false);
+  const [tabActiv, setTabActiv] = useState("emise");
   const [profil, setProfil] = useState({});
   const [form, setForm] = useState({
     destinatarEmail: "",
@@ -125,9 +126,28 @@ function PaginaPrincipala() {
       <div className="sidebar">
         <div className="sidebar-content">
           <img src={settingsIcon} alt="Setări" className="icon-settings" />
+
+          <button
+            className={`btn-sidebar ${tabActiv === "emise" ? "activ" : ""}`}
+            onClick={() => setTabActiv("emise")}
+          >
+            Facturi emise
+          </button>
+
+          <button
+            className={`btn-sidebar ${tabActiv === "primite" ? "activ" : ""}`}
+            onClick={() => setTabActiv("primite")}
+          >
+            Facturi primite
+          </button>
         </div>
         <div className="sidebar-footer">
-          <img src={noPfp} alt="Profil" className="icon-profil" />
+          <img
+            src={noPfp}
+            alt="Profil"
+            className="icon-profil"
+            onClick={() => navigate("/profil")}
+          />
         </div>
       </div>
       <div className="pagina-container">
@@ -143,75 +163,81 @@ function PaginaPrincipala() {
         </header>
 
         <div className="container-lista-facturi">
-          <h2>Facturi emise</h2>
-          {facturi.length === 0 ? (
-            <p className="gol">Nicio factură momentan!</p>
-          ) : (
+          {tabActiv === "emise" ? (
             <>
-              <div className="facturi-head">
-                <span>#Cod</span>
-                <span>Destinatar</span>
-                <span>Sumă</span>
-                <span>Status</span>
-              </div>
-              <div className="facturi-lista">
-                {facturi.map((factura) => (
-                  <div className="factura-card" key={factura.id}>
-                    <div className="cod-factura">
-                      #{factura.serie_factura}
-                      {factura.numar_factura}
-                    </div>
-                    <div className="destinatar">
-                      {factura.Destinatar?.nume_firma ||
-                        `${factura.Destinatar?.nume || ""} ${
-                          factura.Destinatar?.prenume || ""
-                        }`}
-                    </div>
-                    <div className="suma">
-                      RON {factura.suma_totala.toFixed(2)}
-                    </div>
-                    <div className={`status ${factura.status}`}>
-                      {factura.status}
-                    </div>
+              <h2>Facturi emise</h2>
+              {facturi.length === 0 ? (
+                <p className="gol">Nicio factură momentan!</p>
+              ) : (
+                <>
+                  <div className="facturi-head">
+                    <span>#Cod</span>
+                    <span>Destinatar</span>
+                    <span>Sumă</span>
+                    <span>Status</span>
                   </div>
-                ))}
-              </div>
+                  <div className="facturi-lista">
+                    {facturi.map((factura) => (
+                      <div className="factura-card" key={factura.id}>
+                        <div className="cod-factura">
+                          #{factura.serie_factura}
+                          {factura.numar_factura}
+                        </div>
+                        <div className="destinatar">
+                          {factura.Destinatar?.nume_firma ||
+                            `${factura.Destinatar?.nume || ""} ${
+                              factura.Destinatar?.prenume || ""
+                            }`}
+                        </div>
+                        <div className="suma">
+                          RON {factura.suma_totala.toFixed(2)}
+                        </div>
+                        <div className={`status ${factura.status}`}>
+                          {factura.status}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </>
+              )}
             </>
-          )}
-
-          <h2>Facturi de plată</h2>
-          {facturiPrimite.length === 0 ? (
-            <p className="gol">Nicio factură momentan!</p>
           ) : (
             <>
-              <div className="facturi-head">
-                <span>#Cod</span>
-                <span>Emitent</span>
-                <span>Sumă</span>
-                <span>Status</span>
-              </div>
-              <div className="facturi-lista">
-                {facturiPrimite.map((factura) => (
-                  <div className="factura-card" key={factura.id}>
-                    <div className="cod-factura">
-                      #{factura.serie_factura}
-                      {factura.numar_factura}
-                    </div>
-                    <div className="destinatar">
-                      {factura.Emitent?.nume_firma ||
-                        `${factura.Emitent?.nume || ""} ${
-                          factura.Emitent?.prenume || ""
-                        }`}
-                    </div>
-                    <div className="suma">
-                      RON {factura.suma_totala.toFixed(2)}
-                    </div>
-                    <div className={`status ${factura.status}`}>
-                      {factura.status}
-                    </div>
+              <h2>Facturi primite</h2>
+              {facturiPrimite.length === 0 ? (
+                <p className="gol">Nicio factură momentan!</p>
+              ) : (
+                <>
+                  <div className="facturi-head">
+                    <span>#Cod</span>
+                    <span>Emitent</span>
+                    <span>Sumă</span>
+                    <span>Status</span>
                   </div>
-                ))}
-              </div>
+                  <div className="facturi-lista">
+                    {facturiPrimite.map((factura) => (
+                      <div className="factura-card" key={factura.id}>
+                        <div className="cod-factura">
+                          #{factura.serie_factura}
+                          {factura.numar_factura}
+                        </div>
+                        <div className="destinatar">
+                          {factura.Emitent?.nume_firma ||
+                            `${factura.Emitent?.nume || ""} ${
+                              factura.Emitent?.prenume || ""
+                            }`}
+                        </div>
+                        <div className="suma">
+                          RON {factura.suma_totala.toFixed(2)}
+                        </div>
+                        <div className={`status ${factura.status}`}>
+                          {factura.status}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </>
+              )}
             </>
           )}
         </div>

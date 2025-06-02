@@ -142,22 +142,6 @@ export const FacturaItem = sequelize.define("FacturaItem", {
   freezeTableName: true
 });
 
-// ===============================
-// RELAȚII
-// ===============================
-// Utilizator.hasMany(Factura, {
-//   foreignKey: 'emitent_id',
-//   as: 'FacturiEmise',
-//   onDelete: 'CASCADE',
-//   hooks: true,
-// });
-
-// Utilizator.hasMany(Factura, {
-//   foreignKey: 'destinatar_id',
-//   as: 'FacturiPrimite',
-//   onDelete: 'CASCADE',
-//   hooks: true,
-// });
 
 
 Factura.hasMany(FacturaItem, {
@@ -287,6 +271,20 @@ app.get("/profil", verificaToken, async (req, res) => {
   } catch (err) {
     console.error("Eroare la profil:", err);
     res.status(500).json({ message: "Eroare la server" });
+  }
+});
+
+app.put('/actualizeaza-profil', verificaToken, async (req, res) => {
+  try {
+    const utilizator = await Utilizator.findByPk(req.utilizator.id);
+    if (!utilizator) return res.status(404).json({ message: "Utilizator inexistent" });
+
+    await utilizator.update(req.body);
+
+    res.json({ message: "Profil actualizat cu succes!", utilizator });
+  } catch (err) {
+    console.error("Eroare la actualizare profil:", err);
+    res.status(500).json({ message: "Eroare la server!" });
   }
 });
 
