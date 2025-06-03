@@ -154,17 +154,17 @@ body, html {
   font-size: 15px;
 }
 
-/* .popup-factura form button {
-  width: 100%;
-  padding: 0.7rem;
-  background: #646cff;
-  color: white;
-  border: none;
-  cursor: pointer;
+.factura-card {
+  border: 1px solid #ddd;
+  padding: 1rem;
+  margin-bottom: 1rem;
   border-radius: 6px;
-  font-size: 1rem;
-} */
+  background: #fff;
+}
 
+.factura-card .optiuni button {
+  margin-right: 0.5rem;
+}
 
 .butoane-popup {
   display: flex;

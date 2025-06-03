@@ -159,6 +159,12 @@ function ProfilulMeu() {
                 value={form.localitate || ""}
                 onChange={handleChange}
               />
+              <label>Județ</label>
+              <input
+                name="judet"
+                value={form.judet || ""}
+                onChange={handleChange}
+              />
               <label>Cod poștal</label>
               <input
                 name="cod_postal"
@@ -188,6 +194,9 @@ function ProfilulMeu() {
               </li>
               <li>
                 <strong>Localitate:</strong> {profil.localitate || "–"}
+              </li>
+              <li>
+                <strong>Județ:</strong> {profil.judet || "–"}
               </li>
               <li>
                 <strong>Cod poștal:</strong> {profil.cod_postal || "–"}

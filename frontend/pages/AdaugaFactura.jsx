@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useLocation, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import "../styles/AdaugaFactura.css";
 
 function AdaugaFactura() {
-  const [profil, setProfil] = useState({});
+  const [prestator, setPrestator] = useState({});
   const [beneficiar, setBeneficiar] = useState({});
+  const [numarFactura, setNumarFactura] = useState(null);
+  const [numarChitanta, setNumarChitanta] = useState(null);
   const [servicii, setServicii] = useState([
     { descriere: "", detalii: "", cantitate: 1, pret_unitar: 0 },
     { descriere: "", detalii: "", cantitate: 1, pret_unitar: 0 },
@@ -12,15 +14,12 @@ function AdaugaFactura() {
     { descriere: "", detalii: "", cantitate: 1, pret_unitar: 0 },
   ]);
   const [pasCurent, setPasCurent] = useState(1);
-
   const navigate = useNavigate();
   const token = localStorage.getItem("token");
   const { cui: beneficiarCui } = useParams();
 
-  const calculeazaTVA = (pret, cantitate) => {
-    const valoare = pret * cantitate;
-    const tva = valoare * 0.19;
-    return { valoare_tva: tva, valoare_totala: valoare + tva };
+  const handleChange = (setFunc, obj, field, value) => {
+    setFunc({ ...obj, [field]: value });
   };
 
   const handleChangeServiciu = (index, field, value) => {
@@ -32,8 +31,14 @@ function AdaugaFactura() {
     setServicii(update);
   };
 
-  const calculeTotale = () => {
-    return servicii.reduce(
+  const calculeazaTVA = (pret, cantitate) => {
+    const valoare = pret * cantitate;
+    const tva = valoare * 0.19;
+    return { valoare_tva: tva, valoare_totala: valoare + tva };
+  };
+
+  const calculeTotale = () =>
+    servicii.reduce(
       (acc, srv) => {
         if (!srv.descriere) return acc;
         const { valoare_tva, valoare_totala } = calculeazaTVA(
@@ -46,7 +51,6 @@ function AdaugaFactura() {
       },
       { tva: 0, total: 0 }
     );
-  };
 
   useEffect(() => {
     if (!token) return navigate("/login");
@@ -55,9 +59,21 @@ function AdaugaFactura() {
       headers: { Authorization: `Bearer ${token}` },
     })
       .then((r) => r.json())
-      .then((data) => setProfil(data));
+      .then((data) => setPrestator(data));
 
-    fetch(`http://localhost:3000/utilizatori`)
+    fetch("http://localhost:3000/urmatorul-numar-document", {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then((r) => r.json())
+      .then((data) => {
+        setNumarFactura(data.urmatorFactura);
+        setNumarChitanta(data.urmatorChitanta);
+      })
+      .catch((err) => {
+        console.error("Eroare la preluarea numerelor:", err);
+      });
+
+    fetch("http://localhost:3000/utilizatori")
       .then((r) => r.json())
       .then((users) => {
         const gasit = users.find((u) => u.cui === beneficiarCui);
@@ -68,6 +84,67 @@ function AdaugaFactura() {
 
   const totaluri = calculeTotale();
 
+  const renderInput = (label, field, obj, setFunc, placeholder = "") => (
+    <div className="camp">
+      <label>{label}</label>
+      <input
+        value={obj[field] || ""}
+        placeholder={placeholder || label}
+        onChange={(e) => handleChange(setFunc, obj, field, e.target.value)}
+      />
+    </div>
+  );
+
+  const handleSalveazaFactura = async () => {
+    const serieInput = document.querySelector('input[name="serie_factura"]');
+    const metodaSelect = document.querySelector(
+      'select[name="modalitate_plata"]'
+    );
+
+    const serie_factura = serieInput?.value?.trim();
+    const modalitate_plata = metodaSelect?.value;
+
+    if (!serie_factura || !modalitate_plata) {
+      alert("Completează seria și metoda de plată.");
+      return;
+    }
+
+    const dateFactura = {
+      serie_factura,
+      destinatar_cui: beneficiar.cui,
+      data_emitere: new Date().toISOString().split("T")[0],
+      platitor_tva: prestator.platitor_tva,
+      cota_tva: prestator.cota_tva,
+      banca_emitent: prestator.banca,
+      modalitate_plata,
+      servicii: servicii.filter((s) => s.descriere?.trim() !== ""),
+    };
+
+    try {
+      const response = await fetch("http://localhost:3000/adauga-factura", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(dateFactura),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        alert(data.message || "Eroare la salvare.");
+        return;
+      }
+
+      alert("Factura a fost salvată ca draft!");
+      navigate("/pagina-principala");
+    } catch (err) {
+      console.error("Eroare salvare:", err);
+      alert("Eroare la rețea.");
+    }
+  };
+
   return (
     <div className="pagina-factura">
       <h1>Creare Factură</h1>
@@ -75,84 +152,70 @@ function AdaugaFactura() {
       {pasCurent === 1 && (
         <section>
           <h2>Detalii Prestator</h2>
-
           <div className="linie-formular">
-            <div className="camp">
-              <label>Denumire firmă</label>
-              <input
-                value={profil.nume_firma || ""}
-                placeholder="Denumire firmă"
-              />
-            </div>
-            <div className="camp">
-              <label>CUI</label>
-              <input value={profil.cui || ""} placeholder="CUI" />
-            </div>
-            <div className="camp">
-              <label>Număr ONRC</label>
-              <input value={profil.numar_onrc || ""} placeholder="Număr ONRC" />
-            </div>
+            {renderInput(
+              "Denumire firmă",
+              "nume_firma",
+              prestator,
+              setPrestator
+            )}
+            {renderInput("CUI", "cui", prestator, setPrestator)}
+            {renderInput("Număr ONRC", "numar_onrc", prestator, setPrestator)}
           </div>
-
           <div className="linie-formular">
             <div className="camp">
               <label>Plătitor TVA</label>
-              <select defaultValue={profil.platitor_tva ? "da" : "nu"}>
+              <select
+                value={prestator.platitor_tva ? "da" : "nu"}
+                onChange={(e) =>
+                  handleChange(
+                    setPrestator,
+                    prestator,
+                    "platitor_tva",
+                    e.target.value === "da"
+                  )
+                }
+              >
                 <option value="nu">Nu</option>
                 <option value="da">Da</option>
               </select>
             </div>
             <div className="camp">
               <label>Cota TVA</label>
-              <select defaultValue="nu_e_cazul">
+              <select
+                value={prestator.cota_tva || "nu_e_cazul"}
+                onChange={(e) =>
+                  handleChange(
+                    setPrestator,
+                    prestator,
+                    "cota_tva",
+                    e.target.value
+                  )
+                }
+              >
                 <option value="nu_e_cazul">Nu e cazul</option>
                 <option value="19">19%</option>
               </select>
             </div>
-            <div className="camp">
-              <label>IBAN</label>
-              <input value={profil.iban || ""} placeholder="IBAN" />
-            </div>
-            <div className="camp">
-              <label>Banca</label>
-              <input value={profil.banca || ""} placeholder="Banca" />
-            </div>
+            {renderInput("IBAN", "iban", prestator, setPrestator)}
+            {renderInput("Banca", "banca", prestator, setPrestator)}
           </div>
-
           <div className="linie-formular">
-            <div className="camp">
-              <label>Localitate</label>
-              <input value={profil.localitate || ""} placeholder="Localitate" />
-            </div>
-            <div className="camp">
-              <label>Cod poștal</label>
-              <input value={profil.cod_postal || ""} placeholder="Cod poștal" />
-            </div>
-            <div className="camp">
-              <label>Județ</label>
-              <input value={profil.judet || ""} placeholder="Județ" />
-            </div>
+            {renderInput("Localitate", "localitate", prestator, setPrestator)}
+            {renderInput("Cod poștal", "cod_postal", prestator, setPrestator)}
+            {renderInput("Județ", "judet", prestator, setPrestator)}
           </div>
-
           <div className="linie-formular">
-            <div className="camp" style={{ flex: 1 }}>
-              <label>Adresa completă</label>
-              <input
-                value={profil.adresa_completa || ""}
-                placeholder="Adresa completă"
-              />
-            </div>
+            {renderInput(
+              "Adresa completă",
+              "adresa_completa",
+              prestator,
+              setPrestator
+            )}
           </div>
-
           <div className="linie-formular">
-            <div className="camp">
-              <label>Telefon</label>
-              <input value={profil.telefon || ""} placeholder="Telefon" />
-            </div>
-            <div className="camp">
-              <label>Email</label>
-              <input value={profil.email || ""} placeholder="Email" />
-            </div>
+            {renderInput("Telefon", "telefon", prestator, setPrestator)}
+            {renderInput("Email", "email", prestator, setPrestator)}
           </div>
         </section>
       )}
@@ -160,72 +223,33 @@ function AdaugaFactura() {
       {pasCurent === 2 && (
         <section>
           <h2>Detalii Beneficiar</h2>
-
           <div className="linie-formular">
-            <div className="camp">
-              <label>Denumire firmă</label>
-              <input
-                value={beneficiar.nume_firma || ""}
-                placeholder="Denumire firmă"
-              />
-            </div>
-            <div className="camp">
-              <label>CUI</label>
-              <input value={beneficiar.cui || ""} placeholder="CUI" />
-            </div>
-            <div className="camp">
-              <label>Număr ONRC</label>
-              <input
-                value={beneficiar.numar_onrc || ""}
-                placeholder="Număr ONRC"
-              />
-            </div>
+            {renderInput(
+              "Denumire firmă",
+              "nume_firma",
+              beneficiar,
+              setBeneficiar
+            )}
+            {renderInput("CUI", "cui", beneficiar, setBeneficiar)}
+            {renderInput("Număr ONRC", "numar_onrc", beneficiar, setBeneficiar)}
           </div>
-
           <div className="linie-formular">
-            <div className="camp">
-              <label>Localitate</label>
-              <input
-                value={beneficiar.localitate || ""}
-                placeholder="Localitate"
-              />
-            </div>
-            <div className="camp">
-              <label>Cod poștal</label>
-              <input
-                value={beneficiar.cod_postal || ""}
-                placeholder="Cod poștal"
-              />
-            </div>
-            <div className="camp">
-              <label>Județ</label>
-              <input value={beneficiar.judet || ""} placeholder="Județ" />
-            </div>
+            {renderInput("Localitate", "localitate", beneficiar, setBeneficiar)}
+            {renderInput("Cod poștal", "cod_postal", beneficiar, setBeneficiar)}
+            {renderInput("Județ", "judet", beneficiar, setBeneficiar)}
           </div>
-
           <div className="linie-formular">
-            <div className="camp" style={{ flex: 1 }}>
-              <label>Adresa completă</label>
-              <input
-                value={beneficiar.adresa_completa || ""}
-                placeholder="Adresa completă"
-              />
-            </div>
+            {renderInput(
+              "Adresa completă",
+              "adresa_completa",
+              beneficiar,
+              setBeneficiar
+            )}
           </div>
-
           <div className="linie-formular">
-            <div className="camp">
-              <label>IBAN</label>
-              <input value={beneficiar.iban || ""} placeholder="IBAN" />
-            </div>
-            <div className="camp">
-              <label>Telefon</label>
-              <input value={beneficiar.telefon || ""} placeholder="Telefon" />
-            </div>
-            <div className="camp">
-              <label>Email</label>
-              <input value={beneficiar.email || ""} placeholder="Email" />
-            </div>
+            {renderInput("IBAN", "iban", beneficiar, setBeneficiar)}
+            {renderInput("Telefon", "telefon", beneficiar, setBeneficiar)}
+            {renderInput("Email", "email", beneficiar, setBeneficiar)}
           </div>
         </section>
       )}
@@ -234,15 +258,21 @@ function AdaugaFactura() {
         <>
           <section>
             <h2>Detalii Factură</h2>
-
             <div className="linie-formular">
               <div className="camp">
                 <label>Serie factură</label>
-                <input placeholder="Serie factură (ex: FA)" />
+                <input
+                  name="serie_factura"
+                  placeholder="Serie factură (ex: FA)"
+                />
               </div>
               <div className="camp">
                 <label>Număr factură</label>
-                <input placeholder="Număr factură (automat)" disabled />
+                <input
+                  value={numarFactura || ""}
+                  placeholder="Număr factură"
+                  disabled
+                />
               </div>
               <div className="camp">
                 <label>Data emiterii</label>
@@ -253,11 +283,10 @@ function AdaugaFactura() {
                 />
               </div>
             </div>
-
             <div className="linie-formular">
               <div className="camp">
                 <label>Metodă de plată</label>
-                <select>
+                <select name="modalitate_plata">
                   <option value="virament">Virament bancar</option>
                   <option value="numerar">Numerar</option>
                 </select>
@@ -265,7 +294,8 @@ function AdaugaFactura() {
               <div className="camp">
                 <label>Număr chitanță</label>
                 <input
-                  placeholder="Număr chitanță (automat dacă e numerar)"
+                  value={numarChitanta || ""}
+                  placeholder="Număr chitanță (dacă e numerar)"
                   disabled
                 />
               </div>
@@ -280,36 +310,29 @@ function AdaugaFactura() {
                   <label>Denumire serviciu {idx + 1}</label>
                   <input
                     value={srv.descriere}
-                    placeholder={`Denumire serviciu ${idx + 1}`}
                     onChange={(e) =>
                       handleChangeServiciu(idx, "descriere", e.target.value)
                     }
                   />
-
                   <label>Detalii</label>
                   <input
                     value={srv.detalii}
-                    placeholder="Alte detalii"
                     onChange={(e) =>
                       handleChangeServiciu(idx, "detalii", e.target.value)
                     }
                   />
-
                   <label>Preț unitar</label>
                   <input
                     type="number"
                     value={srv.pret_unitar}
-                    placeholder="Preț unitar"
                     onChange={(e) =>
                       handleChangeServiciu(idx, "pret_unitar", e.target.value)
                     }
                   />
-
                   <label>Cantitate</label>
                   <input
                     type="number"
                     value={srv.cantitate}
-                    placeholder="Cantitate"
                     onChange={(e) =>
                       handleChangeServiciu(idx, "cantitate", e.target.value)
                     }
@@ -329,14 +352,10 @@ function AdaugaFactura() {
 
       <div className="butoane-final">
         {pasCurent > 1 && (
-          <button onClick={() => setPasCurent((prev) => prev - 1)}>
-            ← Înapoi
-          </button>
+          <button onClick={() => setPasCurent((p) => p - 1)}>← Înapoi</button>
         )}
         {pasCurent < 3 ? (
-          <button onClick={() => setPasCurent((prev) => prev + 1)}>
-            Înainte →
-          </button>
+          <button onClick={() => setPasCurent((p) => p + 1)}>Înainte →</button>
         ) : (
           <>
             <button
@@ -345,8 +364,8 @@ function AdaugaFactura() {
             >
               Anulează
             </button>
-            <button className="btn-salveaza" disabled>
-              Salvează (în curând)
+            <button className="btn-salveaza" onClick={handleSalveazaFactura}>
+              Salvează
             </button>
           </>
         )}

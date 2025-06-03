@@ -97,7 +97,7 @@ export const Factura = sequelize.define("Factura", {
   destinatar_cui: { type: DataTypes.STRING, allowNull: false },
 
   status: {
-    type: DataTypes.ENUM('draft', 'pending', 'paid', 'overdue'),
+    type: DataTypes.ENUM('draft', 'pending', 'paid'),
     defaultValue: 'pending'
   },
 
@@ -342,38 +342,82 @@ app.delete('/sterge-utilizator/:id', async (req, res) => {
 
 app.post('/adauga-factura', verificaToken, async (req, res) => {
   const {
-    destinatarEmail,
-    data_scadenta,
-    descriere,
-    cantitate,
-    pret_unitar
+    serie_factura,
+    modalitate_plata,
+    destinatar_cui,
+    data_emitere,
+    platitor_tva,
+    cota_tva,
+    banca_emitent,
+    servicii
   } = req.body;
 
-  try {
-    const destinatar = await Utilizator.findOne({ where: { email: destinatarEmail } });
+  if (!destinatar_cui || !Array.isArray(servicii) || servicii.length === 0) {
+    return res.status(400).json({ message: "Date lipsă sau invalide!" });
+  }
 
-    if (!destinatar || !destinatar.cui) {
-      return res.status(404).json({ message: "Destinatarul nu are CUI valid." });
+  try {
+    // Calculează următorul număr de factură și chitanță (dacă e cazul)
+    const totalFacturi = await Factura.count({ where: { emitent_cui: req.utilizator.cui } });
+    const totalChitante = await Factura.count({
+      where: {
+        emitent_cui: req.utilizator.cui,
+        modalitate_plata: 'numerar'
+      }
+    });
+
+    const numar_factura = totalFacturi + 1;
+    const numar_chitanta = modalitate_plata === 'numerar' ? totalChitante + 1 : null;
+
+    // Calculează suma totală
+    let suma_totala = 0;
+    const elementeFactura = servicii.map((s) => {
+      const valoare = s.pret_unitar * s.cantitate;
+      const tva = platitor_tva ? valoare * 0.19 : 0;
+      const total = valoare + tva;
+
+      suma_totala += total;
+
+      return {
+        descriere: s.descriere,
+        detalii: s.detalii,
+        cantitate: s.cantitate,
+        pret_unitar: s.pret_unitar,
+        valoare_tva: tva,
+        valoare_totala: total
+      };
+    });
+
+    // Creează factura
+    const factura = await Factura.create({
+      serie_factura,
+      numar_factura,
+      emitent_cui: req.utilizator.cui,
+      destinatar_cui,
+      data_emitere,
+      platitor_tva,
+      cota_tva,
+      banca_emitent,
+      modalitate_plata,
+      numar_chitanta,
+      suma_totala,
+      status: 'draft'
+    });
+
+    // Creează liniile facturii
+    for (const item of elementeFactura) {
+      await FacturaItem.create({
+        factura_id: factura.id,
+        ...item
+      });
     }
 
-    const factura = await Factura.create({
-      cod,
-      emitent_cui: req.utilizator.cui, // adaugă cui în JWT dacă nu e deja
-      destinatar_cui: destinatar.cui,
-      data_emitere: new Date(),
-      data_scadenta,
-      suma_totala,
-      status: 'pending',
-    });
-
-    await FacturaItem.create({
+    res.status(201).json({
+      message: "Factură adăugată cu succes!",
       factura_id: factura.id,
-      descriere,
-      cantitate,
-      pret_unitar
+      numar_factura,
+      numar_chitanta
     });
-
-    res.status(201).json({ message: "Factură creată cu succes!", factura });
   } catch (err) {
     console.error("Eroare creare factură:", err);
     res.status(500).json({ message: "Eroare la server!" });
@@ -384,6 +428,7 @@ app.get('/facturile-mele', verificaToken, async (req, res) => {
   try {
     const facturi = await Factura.findAll({
       where: { emitent_cui: req.utilizator.cui },
+      include: [{ model: FacturaItem }],
       order: [['data_emitere', 'DESC']]
     });
 
@@ -410,10 +455,42 @@ app.get('/facturile-mele', verificaToken, async (req, res) => {
 });
 
 
+app.get('/urmatorul-numar-document', verificaToken, async (req, res) => {
+  try {
+    const cui = req.utilizator.cui;
+
+    // Numărul total de facturi emise de acest CUI
+    const totalFacturi = await Factura.count({
+      where: { emitent_cui: cui }
+    });
+
+    // Numărul de chitanțe emise de acest CUI (facturi plătite numerar)
+    const totalChitante = await Factura.count({
+      where: {
+        emitent_cui: cui,
+        modalitate_plata: 'numerar'
+      }
+    });
+
+    res.json({
+      urmatorFactura: totalFacturi + 1,
+      urmatorChitanta: totalChitante + 1
+    });
+  } catch (err) {
+    console.error("Eroare la calculul numerelor:", err);
+    res.status(500).json({ message: "Eroare la server." });
+  }
+});
+
+
 app.get('/facturile-primite', verificaToken, async (req, res) => {
   try {
     const facturi = await Factura.findAll({
-      where: { destinatar_cui: req.utilizator.cui },
+      where: {
+        destinatar_cui: req.utilizator.cui,
+        status: { [Sequelize.Op.ne]: 'draft' } // exclude facturile încă nestrimise
+      },
+      include: [{ model: FacturaItem }],
       order: [['data_emitere', 'DESC']]
     });
 

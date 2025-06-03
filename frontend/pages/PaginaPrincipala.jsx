@@ -171,29 +171,44 @@ function PaginaPrincipala() {
               ) : (
                 <>
                   <div className="facturi-head">
-                    <span>#Cod</span>
-                    <span>Destinatar</span>
+                    <span>#ID</span>
+                    <span>Servicii</span>
+                    <span>Serie+Număr</span>
                     <span>Sumă</span>
                     <span>Status</span>
+                    <span>Opțiuni</span>
                   </div>
                   <div className="facturi-lista">
                     {facturi.map((factura) => (
                       <div className="factura-card" key={factura.id}>
-                        <div className="cod-factura">
-                          #{factura.serie_factura}
-                          {factura.numar_factura}
+                        <div>{factura.id}</div>
+
+                        <div>
+                          <ul>
+                            {factura.FacturaItems?.map((item, idx) => (
+                              <li key={idx}>
+                                {item.descriere} - {item.cantitate} x{" "}
+                                {item.pret_unitar} RON
+                              </li>
+                            ))}
+                          </ul>
                         </div>
-                        <div className="destinatar">
-                          {factura.Destinatar?.nume_firma ||
-                            `${factura.Destinatar?.nume || ""} ${
-                              factura.Destinatar?.prenume || ""
-                            }`}
+
+                        <div>
+                          {factura.serie_factura}/{factura.numar_factura}
                         </div>
-                        <div className="suma">
-                          RON {factura.suma_totala.toFixed(2)}
-                        </div>
+
+                        <div>{factura.suma_totala.toFixed(2)} RON</div>
+
                         <div className={`status ${factura.status}`}>
                           {factura.status}
+                        </div>
+
+                        <div className="optiuni">
+                          <button>Descarcă</button>
+                          <button>Editează</button>
+                          <button>Trimite</button>
+                          <button>Șterge</button>
                         </div>
                       </div>
                     ))}
@@ -217,21 +232,51 @@ function PaginaPrincipala() {
                   <div className="facturi-lista">
                     {facturiPrimite.map((factura) => (
                       <div className="factura-card" key={factura.id}>
-                        <div className="cod-factura">
-                          #{factura.serie_factura}
-                          {factura.numar_factura}
+                        <div>
+                          <strong>ID:</strong> {factura.id}
                         </div>
-                        <div className="destinatar">
-                          {factura.Emitent?.nume_firma ||
-                            `${factura.Emitent?.nume || ""} ${
-                              factura.Emitent?.prenume || ""
-                            }`}
+
+                        <div>
+                          <strong>Servicii:</strong>
+                          <ul>
+                            {factura.FacturaItems?.map((item, idx) => (
+                              <li key={idx}>
+                                {item.descriere} – {item.cantitate} x{" "}
+                                {item.pret_unitar} RON
+                              </li>
+                            ))}
+                          </ul>
                         </div>
-                        <div className="suma">
-                          RON {factura.suma_totala.toFixed(2)}
+
+                        <div>
+                          <strong>Serie + Număr:</strong>{" "}
+                          {factura.serie_factura}/{factura.numar_factura}
                         </div>
-                        <div className={`status ${factura.status}`}>
-                          {factura.status}
+
+                        <div>
+                          <strong>Suma totală:</strong>{" "}
+                          {factura.suma_totala.toFixed(2)} RON
+                        </div>
+
+                        <div className="status pending">
+                          <strong>Status:</strong> pending
+                        </div>
+
+                        <div className="optiuni">
+                          <button
+                            onClick={() =>
+                              alert("Descarcă factura ID " + factura.id)
+                            }
+                          >
+                            Descarcă
+                          </button>
+                          <button
+                            onClick={() =>
+                              alert("Plătește factura ID " + factura.id)
+                            }
+                          >
+                            Plătește
+                          </button>
                         </div>
                       </div>
                     ))}
