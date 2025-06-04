@@ -130,7 +130,7 @@ export const Factura = sequelize.define("Factura", {
 export const FacturaItem = sequelize.define("FacturaItem", {
   id: { type: DataTypes.INTEGER, autoIncrement: true, primaryKey: true },
   factura_id: { type: DataTypes.INTEGER, allowNull: false },
-  descriere: { type: DataTypes.STRING, allowNull: false },
+  denumire: { type: DataTypes.STRING, allowNull: false },
   cantitate: { type: DataTypes.INTEGER, allowNull: false },
   pret_unitar: { type: DataTypes.FLOAT, allowNull: false },
   tva_percent: { type: DataTypes.FLOAT, allowNull: false, defaultValue: 19 },
@@ -379,7 +379,7 @@ app.post('/adauga-factura', verificaToken, async (req, res) => {
       suma_totala += total;
 
       return {
-        descriere: s.descriere,
+        denumire: s.denumire, 
         detalii: s.detalii,
         cantitate: s.cantitate,
         pret_unitar: s.pret_unitar,
@@ -512,6 +512,29 @@ app.get('/facturile-primite', verificaToken, async (req, res) => {
     res.json(facturiCuEmitent);
   } catch (err) {
     console.error("Eroare la facturile primite:", err);
+    res.status(500).json({ message: "Eroare la server!" });
+  }
+});
+
+app.delete('/sterge-factura/:id', verificaToken, async (req, res) => {
+  const { id } = req.params;
+
+  try {
+    const factura = await Factura.findByPk(id);
+
+    if (!factura) {
+      return res.status(404).json({ message: "Factura nu există." });
+    }
+
+    // Verificare: utilizatorul este emitentul
+    if (factura.emitent_cui !== req.utilizator.cui) {
+      return res.status(403).json({ message: "Nu aveți dreptul să ștergeți această factură." });
+    }
+
+    await factura.destroy();
+    res.json({ message: `Factura cu ID ${id} a fost ștearsă.` });
+  } catch (err) {
+    console.error("Eroare la ștergere factură:", err);
     res.status(500).json({ message: "Eroare la server!" });
   }
 });

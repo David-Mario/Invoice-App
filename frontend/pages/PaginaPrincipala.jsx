@@ -10,6 +10,10 @@ function PaginaPrincipala() {
   const [showPopup, setShowPopup] = useState(false);
   const [tabActiv, setTabActiv] = useState("emise");
   const [profil, setProfil] = useState({});
+  const [facturaDeSters, setFacturaDeSters] = useState(null);
+  const [afiseazaConfirmareStergere, setAfiseazaConfirmareStergere] =
+    useState(false);
+  const [notificareSucces, setNotificareSucces] = useState(false);
   const [form, setForm] = useState({
     destinatarEmail: "",
     nume: "",
@@ -121,6 +125,35 @@ function PaginaPrincipala() {
     }
   };
 
+  const handleStergeFactura = async () => {
+    if (!facturaDeSters) return;
+
+    try {
+      const res = await fetch(
+        `http://localhost:3000/sterge-factura/${facturaDeSters}`,
+        {
+          method: "DELETE",
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.message || "Eroare la ștergere!");
+      } else {
+        setAfiseazaConfirmareStergere(false);
+        setFacturaDeSters(null);
+        setNotificareSucces(true);
+        incarcaFacturi();
+
+        setTimeout(() => setNotificareSucces(false), 3000);
+      }
+    } catch (err) {
+      console.error("Eroare la ștergere:", err);
+      alert("Eroare de rețea!");
+    }
+  };
+
   return (
     <div className="layout">
       <div className="sidebar">
@@ -184,14 +217,9 @@ function PaginaPrincipala() {
                         <div>{factura.id}</div>
 
                         <div>
-                          <ul>
-                            {factura.FacturaItems?.map((item, idx) => (
-                              <li key={idx}>
-                                {item.descriere} - {item.cantitate} x{" "}
-                                {item.pret_unitar} RON
-                              </li>
-                            ))}
-                          </ul>
+                          {factura.FacturaItems?.map(
+                            (item) => `${item.denumire}: ${item.detalii}`
+                          ).join(", ")}
                         </div>
 
                         <div>
@@ -205,10 +233,21 @@ function PaginaPrincipala() {
                         </div>
 
                         <div className="optiuni">
-                          <button>Descarcă</button>
-                          <button>Editează</button>
-                          <button>Trimite</button>
-                          <button>Șterge</button>
+                          <div className="rand-butoane">
+                            <button>Descarcă</button>
+                            <button>Editează</button>
+                          </div>
+                          <div className="rand-butoane">
+                            <button>Trimite</button>
+                            <button
+                              onClick={() => {
+                                setFacturaDeSters(factura.id);
+                                setAfiseazaConfirmareStergere(true);
+                              }}
+                            >
+                              Șterge
+                            </button>
+                          </div>
                         </div>
                       </div>
                     ))}
@@ -228,55 +267,32 @@ function PaginaPrincipala() {
                     <span>Emitent</span>
                     <span>Sumă</span>
                     <span>Status</span>
+                    <span>Opțiuni</span>
                   </div>
                   <div className="facturi-lista">
                     {facturiPrimite.map((factura) => (
                       <div className="factura-card" key={factura.id}>
+                        <div>{factura.id}</div>
+
                         <div>
-                          <strong>ID:</strong> {factura.id}
+                          {factura.FacturaItems?.map(
+                            (item) => `${item.denumire}: ${item.detalii}`
+                          ).join(", ")}
                         </div>
 
                         <div>
-                          <strong>Servicii:</strong>
-                          <ul>
-                            {factura.FacturaItems?.map((item, idx) => (
-                              <li key={idx}>
-                                {item.descriere} – {item.cantitate} x{" "}
-                                {item.pret_unitar} RON
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-
-                        <div>
-                          <strong>Serie + Număr:</strong>{" "}
                           {factura.serie_factura}/{factura.numar_factura}
                         </div>
 
-                        <div>
-                          <strong>Suma totală:</strong>{" "}
-                          {factura.suma_totala.toFixed(2)} RON
-                        </div>
+                        <div>{factura.suma_totala.toFixed(2)} RON</div>
 
-                        <div className="status pending">
-                          <strong>Status:</strong> pending
-                        </div>
+                        <div className="status pending">pending</div>
 
                         <div className="optiuni">
-                          <button
-                            onClick={() =>
-                              alert("Descarcă factura ID " + factura.id)
-                            }
-                          >
-                            Descarcă
-                          </button>
-                          <button
-                            onClick={() =>
-                              alert("Plătește factura ID " + factura.id)
-                            }
-                          >
-                            Plătește
-                          </button>
+                          <div className="rand-butoane">
+                            <button>Descarcă</button>
+                            <button>Plătește</button>
+                          </div>
                         </div>
                       </div>
                     ))}
@@ -330,6 +346,31 @@ function PaginaPrincipala() {
           </div>
         )}
       </div>
+
+      {afiseazaConfirmareStergere && (
+        <div className="popup-overlay">
+          <div className="popup-factura">
+            <h3>Sigur dorești ștergerea?</h3>
+            <div className="butoane-popup">
+              <button className="btn-trimite" onClick={handleStergeFactura}>
+                Da
+              </button>
+              <button
+                className="btn-anuleaza"
+                onClick={() => {
+                  setAfiseazaConfirmareStergere(false);
+                  setFacturaDeSters(null);
+                }}
+              >
+                Nu
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {notificareSucces && (
+        <div className="notificare-succes">Factura ștearsă!</div>
+      )}
     </div>
   );
 }

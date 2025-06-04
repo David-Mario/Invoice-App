@@ -8,10 +8,10 @@ function AdaugaFactura() {
   const [numarFactura, setNumarFactura] = useState(null);
   const [numarChitanta, setNumarChitanta] = useState(null);
   const [servicii, setServicii] = useState([
-    { descriere: "", detalii: "", cantitate: 1, pret_unitar: 0 },
-    { descriere: "", detalii: "", cantitate: 1, pret_unitar: 0 },
-    { descriere: "", detalii: "", cantitate: 1, pret_unitar: 0 },
-    { descriere: "", detalii: "", cantitate: 1, pret_unitar: 0 },
+    { denumire: "", detalii: "", cantitate: 1, pret_unitar: 0 },
+    { denumire: "", detalii: "", cantitate: 1, pret_unitar: 0 },
+    { denumire: "", detalii: "", cantitate: 1, pret_unitar: 0 },
+    { denumire: "", detalii: "", cantitate: 1, pret_unitar: 0 },
   ]);
   const [pasCurent, setPasCurent] = useState(1);
   const navigate = useNavigate();
@@ -40,7 +40,7 @@ function AdaugaFactura() {
   const calculeTotale = () =>
     servicii.reduce(
       (acc, srv) => {
-        if (!srv.descriere) return acc;
+        if (!srv.denumire) return acc;
         const { valoare_tva, valoare_totala } = calculeazaTVA(
           srv.pret_unitar,
           srv.cantitate
@@ -117,7 +117,7 @@ function AdaugaFactura() {
       cota_tva: prestator.cota_tva,
       banca_emitent: prestator.banca,
       modalitate_plata,
-      servicii: servicii.filter((s) => s.descriere?.trim() !== ""),
+      servicii: servicii.filter((s) => s.denumire?.trim() !== ""),
     };
 
     try {
@@ -309,9 +309,9 @@ function AdaugaFactura() {
                 <div key={idx} className="bloc-serviciu">
                   <label>Denumire serviciu {idx + 1}</label>
                   <input
-                    value={srv.descriere}
+                    value={srv.denumire}
                     onChange={(e) =>
-                      handleChangeServiciu(idx, "descriere", e.target.value)
+                      handleChangeServiciu(idx, "denumire", e.target.value)
                     }
                   />
                   <label>Detalii</label>
