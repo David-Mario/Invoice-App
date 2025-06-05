@@ -5,6 +5,7 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 import PaginaPrincipala from "../pages/PaginaPrincipala";
 import AdaugaFactura from "../pages/AdaugaFactura";
 import ProfilulMeu from "../pages/ProfilulMeu";
+import EditeazaFactura from "../pages/EditeazaFactura";
 
 const AppRoutes = () => {
   return (
@@ -15,6 +16,7 @@ const AppRoutes = () => {
         <Route path="/signup" element={<SignUp />} />
         <Route path="/pagina-principala" element={<PaginaPrincipala />} />
         <Route path="/adauga-factura/:cui" element={<AdaugaFactura />} />
+        <Route path="/editeaza-factura/:id" element={<EditeazaFactura />} />
         <Route path="/profil" element={<ProfilulMeu />} />
       </Routes>
     </BrowserRouter>

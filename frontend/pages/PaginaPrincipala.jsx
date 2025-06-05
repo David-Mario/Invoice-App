@@ -14,20 +14,8 @@ function PaginaPrincipala() {
   const [afiseazaConfirmareStergere, setAfiseazaConfirmareStergere] =
     useState(false);
   const [notificareSucces, setNotificareSucces] = useState(false);
-  const [form, setForm] = useState({
-    destinatarEmail: "",
-    nume: "",
-    prenume: "",
-    destinatarCui: "",
-    descriere: "",
-    cantitate: "",
-    pretUnitar: "",
-    strada: "",
-    oras: "",
-    cod_postal: "",
-    tara: "",
-  });
   const [eroare, setEroare] = useState("");
+  const [cuiNou, setCuiNou] = useState("");
   const navigate = useNavigate();
   const token = localStorage.getItem("token");
 
@@ -55,14 +43,7 @@ function PaginaPrincipala() {
     })
       .then((r) => r.json())
       .then((data) => {
-        setProfil(data);
-        setForm((prev) => ({
-          ...prev,
-          strada: data.strada || "",
-          oras: data.oras || "",
-          cod_postal: data.cod_postal || "",
-          tara: data.tara || "",
-        }));
+        setProfil(data); // <- păstrezi doar asta
       })
       .catch((err) => console.error("Eroare la profil:", err));
   };
@@ -77,53 +58,6 @@ function PaginaPrincipala() {
     incarcaFacturiPrimite();
     incarcaProfil();
   }, [navigate]);
-
-  const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
-  };
-
-  const handleCreeazaFactura = async (e) => {
-    e.preventDefault();
-    try {
-      const raspuns = await fetch("http://localhost:3000/adauga-factura", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          destinatarEmail: form.destinatarEmail,
-          descriere: form.descriere,
-          cantitate: parseInt(form.cantitate),
-          pret_unitar: parseFloat(form.pretUnitar),
-        }),
-      });
-
-      const data = await raspuns.json();
-      if (!raspuns.ok) {
-        setEroare(data.message || "Eroare necunoscută");
-        return;
-      }
-
-      setForm({
-        destinatarEmail: "",
-        nume: "",
-        descriere: "",
-        cantitate: "",
-        pretUnitar: "",
-        strada: profil.strada || "",
-        oras: profil.oras || "",
-        cod_postal: profil.cod_postal || "",
-        tara: profil.tara || "",
-      });
-      setEroare("");
-      setShowPopup(false);
-      incarcaFacturi();
-    } catch (err) {
-      console.error("Eroare creare factură:", err);
-      setEroare("Eroare de rețea");
-    }
-  };
 
   const handleStergeFactura = async () => {
     if (!facturaDeSters) return;
@@ -235,7 +169,13 @@ function PaginaPrincipala() {
                         <div className="optiuni">
                           <div className="rand-butoane">
                             <button>Descarcă</button>
-                            <button>Editează</button>
+                            <button
+                              onClick={() =>
+                                navigate(`/editeaza-factura/${factura.id}`)
+                              }
+                            >
+                              Editează
+                            </button>
                           </div>
                           <div className="rand-butoane">
                             <button>Trimite</button>
@@ -309,10 +249,9 @@ function PaginaPrincipala() {
             <div className="popup-factura">
               <h3>Introduceți CUI-ul beneficiarului</h3>
               <input
-                name="destinatarCui"
                 placeholder="CUI client"
-                value={form.destinatarCui}
-                onChange={handleChange}
+                value={cuiNou}
+                onChange={(e) => setCuiNou(e.target.value)}
               />
               <div className="butoane-popup">
                 <button
@@ -320,12 +259,9 @@ function PaginaPrincipala() {
                   onClick={async () => {
                     const r = await fetch(`http://localhost:3000/utilizatori`);
                     const data = await r.json();
-                    const exista = data.find(
-                      (u) => u.cui === form.destinatarCui
-                    );
-
+                    const exista = data.find((u) => u.cui === cuiNou);
                     if (exista) {
-                      navigate(`/adauga-factura/${form.destinatarCui}`);
+                      navigate(`/adauga-factura/${cuiNou}`);
                     } else {
                       setEroare("CUI invalid!");
                       setTimeout(() => setEroare(""), 3000);

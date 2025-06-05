@@ -1,0 +1,102 @@
+.pagina-factura {
+  padding: 2rem;
+  max-width: 1000px;
+  margin: auto;
+  background: #fff;
+  font-family: 'Segoe UI', sans-serif;
+}
+
+.pagina-factura label {
+  display: block;
+  margin-bottom: 0.3rem;
+  font-weight: 500;
+  color: #333;
+}
+
+.pagina-factura h1 {
+  margin-bottom: 2rem;
+  font-size: 2rem;
+  color: #333;
+}
+
+.pagina-factura section {
+  margin-bottom: 2rem;
+  border: 1px solid #eee;
+  padding: 1.5rem;
+  border-radius: 8px;
+  background-color: #fdfdfd;
+}
+
+.pagina-factura h2 {
+  font-size: 1.3rem;
+  margin-bottom: 1rem;
+  color: #444;
+}
+
+.pagina-factura input,
+.pagina-factura select {
+  display: block;
+  margin-bottom: 1rem;
+  padding: 0.5rem 0.8rem;
+  width: 100%;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+.bloc-serviciu {
+  border: 1px dashed #ccc;
+  padding: 1rem;
+  margin-bottom: 1rem;
+  background-color: #fafafa;
+}
+
+.butoane-final {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 2rem;
+}
+
+.butoane-final button {
+  flex: 1;
+  padding: 0.7rem 1.5rem;
+  font-size: 1rem;
+  cursor: pointer;
+  border: none;
+  border-radius: 5px;
+  background-color: #f0f0f0;
+}
+
+.butoane-final .btn-salveaza {
+  background-color: #4caf50;
+  color: white;
+}
+
+.butoane-final .btn-renunta {
+  background-color: #e74c3c;
+  color: white;
+}
+
+.linie-formular {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.camp {
+  flex: 1;
+  min-width: 200px;
+}
+
+.grid-servicii {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+}
+
+@media (max-width: 768px) {
+  .grid-servicii {
+    grid-template-columns: 1fr;
+  }
+}

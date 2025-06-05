@@ -3,8 +3,41 @@ import { useNavigate, useParams } from "react-router-dom";
 import "../styles/AdaugaFactura.css";
 
 function AdaugaFactura() {
-  const [prestator, setPrestator] = useState({});
-  const [beneficiar, setBeneficiar] = useState({});
+  const [prestator, setPrestator] = useState({
+    nume_firma: "",
+    cui: "",
+    numar_onrc: "",
+    iban: "",
+    banca: "",
+    localitate: "",
+    cod_postal: "",
+    judet: "",
+    adresa_completa: "",
+    telefon: "",
+    email: "",
+    platitor_tva: false,
+    cota_tva: "nu_e_cazul",
+  });
+
+  const [beneficiar, setBeneficiar] = useState({
+    nume_firma: "",
+    cui: "",
+    numar_onrc: "",
+    iban: "",
+    banca: "",
+    localitate: "",
+    cod_postal: "",
+    judet: "",
+    adresa_completa: "",
+    telefon: "",
+    email: "",
+  });
+
+  const [form, setForm] = useState({
+    serie_factura: "",
+    data_emitere: new Date().toISOString().split("T")[0],
+    modalitate_plata: "",
+  });
   const [numarFactura, setNumarFactura] = useState(null);
   const [numarChitanta, setNumarChitanta] = useState(null);
   const [servicii, setServicii] = useState([
@@ -55,31 +88,41 @@ function AdaugaFactura() {
   useEffect(() => {
     if (!token) return navigate("/login");
 
-    fetch("http://localhost:3000/profil", {
-      headers: { Authorization: `Bearer ${token}` },
-    })
-      .then((r) => r.json())
-      .then((data) => setPrestator(data));
+    const fetchDate = async () => {
+      try {
+        // ➤ Date prestator
+        const r1 = await fetch("http://localhost:3000/prestator-date", {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        const prestatorData = await r1.json();
+        setPrestator(prestatorData);
 
-    fetch("http://localhost:3000/urmatorul-numar-document", {
-      headers: { Authorization: `Bearer ${token}` },
-    })
-      .then((r) => r.json())
-      .then((data) => {
-        setNumarFactura(data.urmatorFactura);
-        setNumarChitanta(data.urmatorChitanta);
-      })
-      .catch((err) => {
-        console.error("Eroare la preluarea numerelor:", err);
-      });
+        // ➤ Numere documente
+        const r2 = await fetch(
+          "http://localhost:3000/urmatorul-numar-document",
+          {
+            headers: { Authorization: `Bearer ${token}` },
+          }
+        );
+        const docData = await r2.json();
+        setNumarFactura(docData.urmatorFactura);
+        setNumarChitanta(docData.urmatorChitanta);
 
-    fetch("http://localhost:3000/utilizatori")
-      .then((r) => r.json())
-      .then((users) => {
-        const gasit = users.find((u) => u.cui === beneficiarCui);
-        if (!gasit) return navigate("/pagina-principala");
-        setBeneficiar(gasit);
-      });
+        // ➤ Date beneficiar
+        const r3 = await fetch(
+          `http://localhost:3000/beneficiar-date/${beneficiarCui}`
+        );
+        if (!r3.ok) return navigate("/pagina-principala");
+
+        const beneficiarData = await r3.json();
+        setBeneficiar(beneficiarData);
+      } catch (err) {
+        console.error("Eroare la inițializare:", err);
+        alert("Eroare la încărcarea datelor.");
+      }
+    };
+
+    fetchDate();
   }, [token, navigate, beneficiarCui]);
 
   const totaluri = calculeTotale();
@@ -109,15 +152,50 @@ function AdaugaFactura() {
       return;
     }
 
+    const serviciiValide = servicii.filter((s) => s.denumire?.trim() !== "");
+    if (serviciiValide.length === 0) {
+      alert("Adaugă cel puțin un serviciu!");
+      return;
+    }
+
     const dateFactura = {
+      // date generale
       serie_factura,
-      destinatar_cui: beneficiar.cui,
-      data_emitere: new Date().toISOString().split("T")[0],
+      numar_factura: numarFactura,
+      numar_chitanta: numarChitanta,
+      data_emitere: form.data_emitere,
+      modalitate_plata,
+
+      // prestator (emitent)
+      emitent_nume_firma: prestator.nume_firma,
+      emitent_cui: prestator.cui,
+      numar_onrc_emitent: prestator.numar_onrc,
+      iban_emitent: prestator.iban,
+      banca_emitent: prestator.banca,
+      localitate_emitent: prestator.localitate,
+      cod_postal_emitent: prestator.cod_postal,
+      judet_emitent: prestator.judet,
+      adresa_emitent: prestator.adresa_completa,
+      telefon_emitent: prestator.telefon,
+      email_emitent: prestator.email,
       platitor_tva: prestator.platitor_tva,
       cota_tva: prestator.cota_tva,
-      banca_emitent: prestator.banca,
-      modalitate_plata,
-      servicii: servicii.filter((s) => s.denumire?.trim() !== ""),
+
+      // beneficiar (destinatar)
+      destinatar_nume_firma: beneficiar.nume_firma,
+      destinatar_cui: beneficiar.cui,
+      numar_onrc_destinatar: beneficiar.numar_onrc,
+      iban_destinatar: beneficiar.iban,
+      banca_destinatar: beneficiar.banca,
+      localitate_destinatar: beneficiar.localitate,
+      cod_postal_destinatar: beneficiar.cod_postal,
+      judet_destinatar: beneficiar.judet,
+      adresa_destinatar: beneficiar.adresa_completa,
+      telefon_destinatar: beneficiar.telefon,
+      email_destinatar: beneficiar.email,
+
+      // servicii
+      servicii: serviciiValide,
     };
 
     try {
@@ -263,7 +341,11 @@ function AdaugaFactura() {
                 <label>Serie factură</label>
                 <input
                   name="serie_factura"
+                  value={form.serie_factura || ""}
                   placeholder="Serie factură (ex: FA)"
+                  onChange={(e) =>
+                    handleChange(setForm, form, "serie_factura", e.target.value)
+                  }
                 />
               </div>
               <div className="camp">
@@ -278,15 +360,31 @@ function AdaugaFactura() {
                 <label>Data emiterii</label>
                 <input
                   type="date"
-                  value={new Date().toISOString().split("T")[0]}
-                  readOnly
+                  value={
+                    form.data_emitere || new Date().toISOString().split("T")[0]
+                  }
+                  onChange={(e) =>
+                    handleChange(setForm, form, "data_emitere", e.target.value)
+                  }
                 />
               </div>
             </div>
             <div className="linie-formular">
               <div className="camp">
                 <label>Metodă de plată</label>
-                <select name="modalitate_plata">
+                <select
+                  name="modalitate_plata"
+                  value={form.modalitate_plata || ""}
+                  onChange={(e) =>
+                    handleChange(
+                      setForm,
+                      form,
+                      "modalitate_plata",
+                      e.target.value
+                    )
+                  }
+                >
+                  <option value="">Selectează...</option>
                   <option value="virament">Virament bancar</option>
                   <option value="numerar">Numerar</option>
                 </select>
