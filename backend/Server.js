@@ -1,12 +1,12 @@
-import express from 'express';//framework pentru crearea de servere web rapide
-import cors from 'cors';//permite accesul la API din frontend (alt port, alt domeniu)
-import { Sequelize, DataTypes } from 'sequelize';//sequelize – ORM (Object Relational Mapping) pentru interacțiunea cu MySQL
-import mysql from 'mysql2/promise';//permite conexiuni async/await la MySQL
-import jwt from 'jsonwebtoken';// pentru autentificare pe bază de token (JWT)
+import express from 'express';
+import cors from 'cors';
+import { Sequelize, DataTypes } from 'sequelize';
+import mysql from 'mysql2/promise';
+import jwt from 'jsonwebtoken';
 import nodemailer from 'nodemailer';
 
-const app = express();//Creezi aplicația Express
-app.use(cors());//Activez cors() și express.json() pentru a putea trimite și primi date JSON
+const app = express();
+app.use(cors());
 app.use(express.json());
 
 const SECRET_KEY = "facturare_secret_key";//Definesc o cheie secretă pentru criptarea token-urilor JWT.
@@ -21,11 +21,11 @@ const connection = await mysql.createConnection({
 await connection.query("CREATE DATABASE IF NOT EXISTS facturaredb");
 await connection.end();
 
-// 🔧 Configurare Sequelize
+
 const sequelize = new Sequelize('facturaredb', 'root', 'ana', {
   host: 'localhost',
   dialect: 'mysql',
-});//Ma conectez cu Sequelize la facturaredb
+});
 
 
 const transporter = nodemailer.createTransport({
@@ -92,39 +92,39 @@ export const Factura = sequelize.define("Factura", {
   id: { type: DataTypes.INTEGER, autoIncrement: true, primaryKey: true },
 
   // Informații emitent (prestator)
-  emitent_cui:        { type: DataTypes.STRING, allowNull: false },
-  emitent_nume_firma: { type: DataTypes.STRING },
-  numar_onrc_emitent:       { type: DataTypes.STRING },
-  iban_emitent:             { type: DataTypes.STRING },
-  banca_emitent:            { type: DataTypes.STRING },
-  localitate_emitent:       { type: DataTypes.STRING },
-  cod_postal_emitent:       { type: DataTypes.STRING },
-  judet_emitent:            { type: DataTypes.STRING },
-  adresa_emitent:           { type: DataTypes.STRING },
-  adresa_completa_emitent:  { type: DataTypes.STRING },
-  telefon_emitent:          { type: DataTypes.STRING },
-  email_emitent:            { type: DataTypes.STRING },
-  tara_emitent:             { type: DataTypes.STRING },
-  oras_emitent:             { type: DataTypes.STRING },
-  strada_emitent:           { type: DataTypes.STRING },
+  prestator_cui:        { type: DataTypes.STRING, allowNull: false },
+  prestator_nume_firma: { type: DataTypes.STRING },
+  numar_onrc_prestator:       { type: DataTypes.STRING },
+  iban_prestator:             { type: DataTypes.STRING },
+  banca_prestator:            { type: DataTypes.STRING },
+  localitate_prestator:       { type: DataTypes.STRING },
+  cod_postal_prestator:       { type: DataTypes.STRING },
+  judet_prestator:            { type: DataTypes.STRING },
+  adresa_prestator:           { type: DataTypes.STRING },
+  adresa_completa_prestator:  { type: DataTypes.STRING },
+  telefon_prestator:          { type: DataTypes.STRING },
+  email_prestator:            { type: DataTypes.STRING },
+  tara_prestator:             { type: DataTypes.STRING },
+  oras_prestator:             { type: DataTypes.STRING },
+  strada_prestator:           { type: DataTypes.STRING },
 
   // Informații destinatar (beneficiar)
-  destinatar_cui:        { type: DataTypes.STRING, allowNull: false },
-  destinatar_nume_firma: { type: DataTypes.STRING },
-  numar_onrc_destinatar:      { type: DataTypes.STRING },
-  iban_destinatar:            { type: DataTypes.STRING },
-  banca_destinatar:           { type: DataTypes.STRING },
-  localitate_destinatar:      { type: DataTypes.STRING },
-  cod_postal_destinatar:      { type: DataTypes.STRING },
-  judet_destinatar:           { type: DataTypes.STRING },
-  adresa_destinatar:          { type: DataTypes.STRING },
-  adresa_completa_destinatar: { type: DataTypes.STRING },
-  telefon_destinatar:         { type: DataTypes.STRING },
-  email_destinatar:           { type: DataTypes.STRING },
+  beneficiar_cui:        { type: DataTypes.STRING, allowNull: false },
+  beneficiar_nume_firma: { type: DataTypes.STRING },
+  numar_onrc_beneficiar:      { type: DataTypes.STRING },
+  iban_beneficiar:            { type: DataTypes.STRING },
+  banca_beneficiar:           { type: DataTypes.STRING },
+  localitate_beneficiar:      { type: DataTypes.STRING },
+  cod_postal_beneficiar:      { type: DataTypes.STRING },
+  judet_beneficiar:           { type: DataTypes.STRING },
+  adresa_beneficiar:          { type: DataTypes.STRING },
+  adresa_completa_beneficiar: { type: DataTypes.STRING },
+  telefon_beneficiar:         { type: DataTypes.STRING },
+  email_beneficiar:           { type: DataTypes.STRING },
 
   // Detalii factură
-  serie_factura:       { type: DataTypes.STRING(2), allowNull: false },
-  numar_factura:       { type: DataTypes.INTEGER, allowNull: false },
+  serie:       { type: DataTypes.STRING(2), allowNull: false },
+  numar:       { type: DataTypes.INTEGER, allowNull: false },
   data_emitere:        { type: DataTypes.DATEONLY },
   modalitate_plata:    { type: DataTypes.ENUM('virament', 'numerar'), allowNull: true },
   numar_chitanta:      { type: DataTypes.INTEGER, allowNull: true },
@@ -157,6 +157,20 @@ export const FacturaItem = sequelize.define("FacturaItem", {
   freezeTableName: true
 });
 
+export const Predictie = sequelize.define("Predictie", {
+  id: { type: DataTypes.INTEGER, autoIncrement: true, primaryKey: true },
+  utilizator_id: { type: DataTypes.INTEGER, allowNull: false },
+  luna: { type: DataTypes.STRING, allowNull: false }, // ex: '2024-09'
+  tip: { 
+    type: DataTypes.ENUM('venit', 'cheltuiala'), 
+    allowNull: false 
+  },
+  valoare_estimata: { type: DataTypes.FLOAT, allowNull: false }
+}, {
+  timestamps: true,
+  freezeTableName: true
+});
+
 
 
 Factura.hasMany(FacturaItem, {
@@ -169,8 +183,12 @@ FacturaItem.belongsTo(Factura, {
   foreignKey: 'factura_id',
 });
 
-Factura.belongsTo(Utilizator, { foreignKey: 'emitent_cui', targetKey: 'cui', as: 'Emitent' });
-Factura.belongsTo(Utilizator, { foreignKey: 'destinatar_cui', targetKey: 'cui', as: 'Destinatar' });
+Factura.belongsTo(Utilizator, { foreignKey: 'prestator_cui', targetKey: 'cui', as: 'Prestator' });
+Factura.belongsTo(Utilizator, { foreignKey: 'beneficiar_cui', targetKey: 'cui', as: 'Beneficiar' });
+Predictie.belongsTo(Utilizator, {
+  foreignKey: 'utilizator_id',
+  onDelete: 'CASCADE'
+});
 
 // ===============================
 // PROTECTIE JWT
@@ -360,61 +378,61 @@ app.delete('/sterge-utilizator/:id', async (req, res) => {
 
 app.post('/adauga-factura', verificaToken, async (req, res) => {
   const {
-    serie_factura,
+    serie,
     data_emitere,
     modalitate_plata,
     platitor_tva,
     cota_tva,
-    banca_emitent,
+    banca_prestator,
     servicii,
 
     // Emitent
-    emitent_nume_firma,
-    emitent_cui,
-    numar_onrc_emitent,
-    iban_emitent,
-    localitate_emitent,
-    cod_postal_emitent,
-    judet_emitent,
-    adresa_emitent,
-    telefon_emitent,
-    email_emitent,
+    prestator_nume_firma,
+    prestator_cui,
+    numar_onrc_prestator,
+    iban_prestator,
+    localitate_prestator,
+    cod_postal_prestator,
+    judet_prestator,
+    adresa_prestator,
+    telefon_prestator,
+    email_prestator,
 
     // Destinatar
-    destinatar_nume_firma,
-    destinatar_cui,
-    numar_onrc_destinatar,
-    iban_destinatar,
-    localitate_destinatar,
-    cod_postal_destinatar,
-    judet_destinatar,
-    adresa_destinatar,
-    telefon_destinatar,
-    email_destinatar,
+    beneficiar_nume_firma,
+    beneficiar_cui,
+    numar_onrc_beneficiar,
+    iban_beneficiar,
+    localitate_beneficiar,
+    cod_postal_beneficiar,
+    judet_beneficiar,
+    adresa_beneficiar,
+    telefon_beneficiar,
+    email_beneficiar,
   } = req.body;
 
-  if (!destinatar_cui || !Array.isArray(servicii) || servicii.length === 0) {
+  if (!beneficiar_cui || !Array.isArray(servicii) || servicii.length === 0) {
     return res.status(400).json({ message: "Date lipsă sau invalide!" });
   }
 
   try {
     // Validare utilizatori
-    const emitent = await Utilizator.findOne({ where: { cui: req.utilizator.cui } });
-    const destinatar = await Utilizator.findOne({ where: { cui: destinatar_cui } });
+    const prestator = await Utilizator.findOne({ where: { cui: req.utilizator.cui } });
+    const beneficiar = await Utilizator.findOne({ where: { cui: beneficiar_cui } });
 
-    if (!emitent) return res.status(400).json({ message: "Emitent invalid." });
-    if (!destinatar) return res.status(400).json({ message: "Destinatar invalid." });
+    if (!prestator) return res.status(400).json({ message: "Prestator invalid." });
+    if (!beneficiar) return res.status(400).json({ message: "Beneficiar invalid." });
 
     // Numere factură/chitanță
-    const totalFacturi = await Factura.count({ where: { emitent_cui: req.utilizator.cui } });
+    const totalFacturi = await Factura.count({ where: { prestator_cui: req.utilizator.cui } });
     const totalChitante = await Factura.count({
       where: {
-        emitent_cui: req.utilizator.cui,
+        prestator_cui: req.utilizator.cui,
         modalitate_plata: 'numerar'
       }
     });
 
-    const numar_factura = totalFacturi + 1;
+    const numar = totalFacturi + 1;
     const numar_chitanta = modalitate_plata === 'numerar' ? totalChitante + 1 : null;
 
     // Calculează totaluri
@@ -438,38 +456,38 @@ app.post('/adauga-factura', verificaToken, async (req, res) => {
 
     // Creează factura completă
     const factura = await Factura.create({
-      serie_factura,
-      numar_factura,
+      serie,
+      numar,
       numar_chitanta,
       data_emitere,
       modalitate_plata,
       platitor_tva,
       cota_tva,
-      banca_emitent,
+      banca_prestator,
       suma_totala,
       status: 'draft',
 
-      emitent_nume_firma,
-      emitent_cui,
-      numar_onrc_emitent,
-      iban_emitent,
-      localitate_emitent,
-      cod_postal_emitent,
-      judet_emitent,
-      adresa_emitent,
-      telefon_emitent,
-      email_emitent,
+      prestator_nume_firma,
+      prestator_cui,
+      numar_onrc_prestator,
+      iban_prestator,
+      localitate_prestator,
+      cod_postal_prestator,
+      judet_prestator,
+      adresa_prestator,
+      telefon_prestator,
+      email_prestator,
 
-      destinatar_nume_firma,
-      destinatar_cui,
-      numar_onrc_destinatar,
-      iban_destinatar,
-      localitate_destinatar,
-      cod_postal_destinatar,
-      judet_destinatar,
-      adresa_destinatar,
-      telefon_destinatar,
-      email_destinatar,
+      beneficiar_nume_firma,
+      beneficiar_cui,
+      numar_onrc_beneficiar,
+      iban_beneficiar,
+      localitate_beneficiar,
+      cod_postal_beneficiar,
+      judet_beneficiar,
+      adresa_beneficiar,
+      telefon_beneficiar,
+      email_beneficiar,
     });
 
     // Adaugă itemii facturii
@@ -483,7 +501,7 @@ app.post('/adauga-factura', verificaToken, async (req, res) => {
     res.status(201).json({
       message: "Factură adăugată cu succes!",
       factura_id: factura.id,
-      numar_factura,
+      numar,
       numar_chitanta
     });
   } catch (err) {
@@ -495,26 +513,26 @@ app.post('/adauga-factura', verificaToken, async (req, res) => {
 app.get('/facturile-mele', verificaToken, async (req, res) => {
   try {
     const facturi = await Factura.findAll({
-      where: { emitent_cui: req.utilizator.cui },
+      where: { prestator_cui: req.utilizator.cui },
       include: [{ model: FacturaItem }],
       order: [['data_emitere', 'DESC']]
     });
 
     // Preia și numele destinatarilor
-    const destinatari = await Utilizator.findAll({
+    const beneficiari = await Utilizator.findAll({
       where: {
-        cui: facturi.map(f => f.destinatar_cui)
+        cui: facturi.map(f => f.beneficiar_cui)
       }
     });
 
-    const destinatarMap = Object.fromEntries(destinatari.map(u => [u.cui, u]));
+    const beneficiarMap = Object.fromEntries(beneficiari.map(u => [u.cui, u]));
 
-    const facturiCuDestinatar = facturi.map(f => ({
+    const facturiCuBeneficiari = facturi.map(f => ({
       ...f.toJSON(),
-      Destinatar: destinatarMap[f.destinatar_cui] || null
+      Beneficiar: beneficiarMap[f.beneficiar_cui] || null
     }));
 
-    res.json(facturiCuDestinatar);
+    res.json(facturiCuBeneficiari);
   } catch (err) {
     console.error("Eroare la preluarea facturilor:", err);
     res.status(500).json({ message: "Eroare la server!" });
@@ -528,13 +546,13 @@ app.get('/urmatorul-numar-document', verificaToken, async (req, res) => {
 
     // Numărul total de facturi emise de acest CUI
     const totalFacturi = await Factura.count({
-      where: { emitent_cui: cui }
+      where: { prestator_cui: cui }
     });
 
     // Numărul de chitanțe emise de acest CUI (facturi plătite numerar)
     const totalChitante = await Factura.count({
       where: {
-        emitent_cui: cui,
+        prestator_cui: cui,
         modalitate_plata: 'numerar'
       }
     });
@@ -554,7 +572,7 @@ app.get('/facturile-primite', verificaToken, async (req, res) => {
   try {
     const facturi = await Factura.findAll({
       where: {
-        destinatar_cui: req.utilizator.cui,
+        beneficiar_cui: req.utilizator.cui,
         status: { [Sequelize.Op.ne]: 'draft' } // exclude facturile încă nestrimise
       },
       include: [{ model: FacturaItem }],
@@ -562,20 +580,20 @@ app.get('/facturile-primite', verificaToken, async (req, res) => {
     });
 
     // Preia și numele emitentilor
-    const emitenti = await Utilizator.findAll({
+    const prestatori = await Utilizator.findAll({
       where: {
-        cui: facturi.map(f => f.emitent_cui)
+        cui: facturi.map(f => f.prestator_cui)
       }
     });
 
-    const emitentMap = Object.fromEntries(emitenti.map(u => [u.cui, u]));
+    const prestatoriMap = Object.fromEntries(prestatori.map(u => [u.cui, u]));
 
-    const facturiCuEmitent = facturi.map(f => ({
+    const facturiCuPrestator = facturi.map(f => ({
       ...f.toJSON(),
-      Emitent: emitentMap[f.emitent_cui] || null
+      Prestator: prestatoriMapMap[f.prestator_cui] || null
     }));
 
-    res.json(facturiCuEmitent);
+    res.json(facturiCuPrestator);
   } catch (err) {
     console.error("Eroare la facturile primite:", err);
     res.status(500).json({ message: "Eroare la server!" });
@@ -593,7 +611,7 @@ app.delete('/sterge-factura/:id', verificaToken, async (req, res) => {
     }
 
     // Verificare: utilizatorul este emitentul
-    if (factura.emitent_cui !== req.utilizator.cui) {
+    if (factura.prestator_cui !== req.utilizator.cui) {
       return res.status(403).json({ message: "Nu aveți dreptul să ștergeți această factură." });
     }
 
@@ -613,20 +631,20 @@ app.get('/factura/:id', async (req, res) => {
     const factura = await Factura.findByPk(id, {
       include: [
         FacturaItem,
-        { model: Utilizator, as: "Emitent", attributes: { exclude: ["parola", "cod_verificare"] } },
-        { model: Utilizator, as: "Destinatar", attributes: { exclude: ["parola", "cod_verificare"] } }
+        { model: Utilizator, as: "Prestator", attributes: { exclude: ["parola", "cod_verificare"] } },
+        { model: Utilizator, as: "Beneficiar", attributes: { exclude: ["parola", "cod_verificare"] } }
       ]
     });
 
     if (!factura) return res.status(404).json({ message: "Factura nu există." });
 
-    const destinatar = await Utilizator.findOne({ where: { cui: factura.destinatar_cui } });
-    const emitent = await Utilizator.findOne({ where: { cui: factura.emitent_cui } });
+    const beneficiar = await Utilizator.findOne({ where: { cui: factura.beneficiar_cui } });
+    const prestator = await Utilizator.findOne({ where: { cui: factura.prestator_cui } });
 
     res.json({
       ...factura.toJSON(),
-      Destinatar: destinatar || null,
-      Emitent: emitent || null
+      Beneficiar: beneficiar || null,
+      Prestator: prestator || null
     });
   } catch (err) {
     console.error("Eroare la preluarea facturii:", err);
@@ -647,7 +665,7 @@ app.get('/toate-facturile', async (req, res) => {
 
     // Preluăm și informații despre emitent + destinatar
     const cuiuri = Array.from(
-      new Set(facturi.flatMap(f => [f.emitent_cui, f.destinatar_cui]))
+      new Set(facturi.flatMap(f => [f.prestator_cui, f.beneficiar_cui]))
     );
 
     const utilizatori = await Utilizator.findAll({
@@ -658,8 +676,8 @@ app.get('/toate-facturile', async (req, res) => {
 
     const rezultat = facturi.map(f => ({
       ...f.toJSON(),
-      Emitent: map[f.emitent_cui] || null,
-      Destinatar: map[f.destinatar_cui] || null
+      Prestator: map[f.prestator_cui] || null,
+      Beneficiar: map[f.beneficiar_cui] || null
     }));
 
     res.json(rezultat);
@@ -677,29 +695,29 @@ app.put('/actualizeaza-factura/:id', verificaToken, async (req, res) => {
   data_emitere,
   platitor_tva,
   cota_tva,
-  banca_emitent,
+  banca_prestator,
   modalitate_plata,
   servicii,
-  emitent_nume_firma,
-  destinatar_nume_firma,
-  emitent_cui,
-  numar_onrc_emitent,
-  iban_emitent,
-  localitate_emitent,
-  cod_postal_emitent,
-  judet_emitent,
-  adresa_emitent,
-  telefon_emitent,
-  email_emitent,
-  destinatar_cui,
-  numar_onrc_destinatar,
-  iban_destinatar,
-  localitate_destinatar,
-  cod_postal_destinatar,
-  judet_destinatar,
-  adresa_destinatar,
-  telefon_destinatar,
-  email_destinatar,
+  prestator_nume_firma,
+  beneficiar_nume_firma,
+  prestator_cui,
+  numar_onrc_prestator,
+  iban_prestator,
+  localitate_prestator,
+  cod_postal_prestator,
+  judet_prestator,
+  adresa_prestator,
+  telefon_prestator,
+  email_prestator,
+  beneficiar_cui,
+  numar_onrc_beneficiar,
+  iban_beneficiar,
+  localitate_beneficiar,
+  cod_postal_beneficiar,
+  judet_beneficiar,
+  adresa_beneficiar,
+  telefon_beneficiar,
+  email_beneficiar,
 } = req.body;
 
   try {
@@ -708,7 +726,7 @@ app.put('/actualizeaza-factura/:id', verificaToken, async (req, res) => {
       return res.status(404).json({ message: "Factura nu există." });
     }
 
-    if (factura.emitent_cui !== req.utilizator.cui) {
+    if (factura.prestator_cui !== req.utilizator.cui) {
       return res.status(403).json({ message: "Nu aveți dreptul să editați această factură." });
     }
 
@@ -717,31 +735,31 @@ app.put('/actualizeaza-factura/:id', verificaToken, async (req, res) => {
   data_emitere,
   platitor_tva,
   cota_tva,
-  banca_emitent,
+  banca_prestator,
   modalitate_plata,
   suma_totala: 0,
 
-  emitent_nume_firma,
-  emitent_cui,
-  numar_onrc_emitent,
-  iban_emitent,
-  localitate_emitent,
-  cod_postal_emitent,
-  judet_emitent,
-  adresa_emitent,
-  telefon_emitent,
-  email_emitent,
+  prestator_nume_firma,
+  prestator_cui,
+  numar_onrc_prestator,
+  iban_prestator,
+  localitate_prestator,
+  cod_postal_prestator,
+  judet_prestator,
+  adresa_prestator,
+  telefon_prestator,
+  email_prestator,
 
-  destinatar_nume_firma,
-  destinatar_cui,
-  numar_onrc_destinatar,
-  iban_destinatar,
-  localitate_destinatar,
-  cod_postal_destinatar,
-  judet_destinatar,
-  adresa_destinatar,
-  telefon_destinatar,
-  email_destinatar,
+  beneficiar_nume_firma,
+  beneficiar_cui,
+  numar_onrc_beneficiar,
+  iban_beneficiar,
+  localitate_beneficiar,
+  cod_postal_beneficiar,
+  judet_beneficiar,
+  adresa_beneficiar,
+  telefon_beneficiar,
+  email_beneficiar,
 });
 
     // șterge itemii vechi

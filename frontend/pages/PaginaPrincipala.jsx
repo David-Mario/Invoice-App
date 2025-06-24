@@ -157,7 +157,7 @@ function PaginaPrincipala() {
                         </div>
 
                         <div>
-                          {factura.serie_factura}/{factura.numar_factura}
+                          {factura.serie}/{factura.numar}
                         </div>
 
                         <div>{factura.suma_totala.toFixed(2)} RON</div>
@@ -204,7 +204,7 @@ function PaginaPrincipala() {
                 <>
                   <div className="facturi-head">
                     <span>#Cod</span>
-                    <span>Emitent</span>
+                    <span>Prestator</span>
                     <span>Sumă</span>
                     <span>Status</span>
                     <span>Opțiuni</span>
@@ -221,7 +221,7 @@ function PaginaPrincipala() {
                         </div>
 
                         <div>
-                          {factura.serie_factura}/{factura.numar_factura}
+                          {factura.serie}/{factura.numar}
                         </div>
 
                         <div>{factura.suma_totala.toFixed(2)} RON</div>

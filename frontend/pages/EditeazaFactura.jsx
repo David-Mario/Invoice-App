@@ -34,10 +34,10 @@ function EditeazaFactura() {
   });
 
   const [form, setForm] = useState({
-    serie_factura: "",
+    serie: "",
     data_emitere: "",
     modalitate_plata: "",
-    numar_factura: "",
+    numar: "",
     numar_chitanta: "",
   });
 
@@ -92,46 +92,46 @@ function EditeazaFactura() {
         const data = await response.json();
         if (!response.ok) throw new Error(data.message);
 
-        const e = data.Emitent || {};
-        const d = data.Destinatar || {};
+        const e = data.Prestator || {};
+        const d = data.Beneficiar || {};
 
         setPrestator({
-          nume_firma: data.emitent_nume_firma || "",
-          cui: data.emitent_cui || "",
-          numar_onrc: data.numar_onrc_emitent || "",
-          iban: data.iban_emitent || "",
-          banca: data.banca_emitent || "",
-          localitate: data.localitate_emitent || "",
-          cod_postal: data.cod_postal_emitent || "",
-          judet: data.judet_emitent || "",
-          adresa_completa: data.adresa_emitent || "",
-          telefon: data.telefon_emitent || "",
-          email: data.email_emitent || "",
+          nume_firma: data.prestator_nume_firma || "",
+          cui: data.prestator_cui || "",
+          numar_onrc: data.numar_onrc_prestator || "",
+          iban: data.iban_prestator || "",
+          banca: data.banca_prestator || "",
+          localitate: data.localitate_prestator || "",
+          cod_postal: data.cod_postal_prestator || "",
+          judet: data.judet_prestator || "",
+          adresa_completa: data.adresa_prestator || "",
+          telefon: data.telefon_prestator || "",
+          email: data.email_prestator || "",
           platitor_tva: data.platitor_tva || false,
           cota_tva: data.cota_tva || "",
         });
 
-        console.log("ONRC primit din backend:", data.numar_onrc_emitent);
+        console.log("ONRC primit din backend:", data.numar_onrc_prestator);
 
         setBeneficiar({
-          nume_firma: data.destinatar_nume_firma || "",
-          cui: data.destinatar_cui || "",
-          numar_onrc: data.numar_onrc_destinatar || "",
-          iban: data.iban_destinatar || "",
-          banca: data.banca_destinatar || "",
-          localitate: data.localitate_destinatar || "",
-          cod_postal: data.cod_postal_destinatar || "",
-          judet: data.judet_destinatar || "",
-          adresa_completa: data.adresa_destinatar || "",
-          telefon: data.telefon_destinatar || "",
-          email: data.email_destinatar || "",
+          nume_firma: data.beneficiar_nume_firma || "",
+          cui: data.beneficiar_cui || "",
+          numar_onrc: data.numar_onrc_beneficiar || "",
+          iban: data.iban_beneficiar || "",
+          banca: data.banca_beneficiar || "",
+          localitate: data.localitate_beneficiar || "",
+          cod_postal: data.cod_postal_beneficiar || "",
+          judet: data.judet_beneficiar || "",
+          adresa_completa: data.adresa_beneficiar || "",
+          telefon: data.telefon_beneficiar || "",
+          email: data.email_beneficiar || "",
         });
 
         setForm({
-          serie_factura: data.serie_factura || "",
+          serie: data.serie || "",
           data_emitere: data.data_emitere || "",
           modalitate_plata: data.modalitate_plata || "",
-          numar_factura: data.numar_factura || "",
+          numar: data.numar || "",
           numar_chitanta: data.numar_chitanta || "",
         });
 
@@ -160,7 +160,7 @@ function EditeazaFactura() {
             ...form,
             platitor_tva: prestator.platitor_tva,
             cota_tva: prestator.cota_tva,
-            banca_emitent: prestator.banca,
+            banca_prestator: prestator.banca,
             servicii: servicii.filter((s) => s.denumire?.trim() !== ""),
             ...prestator,
             ...beneficiar,
@@ -301,10 +301,10 @@ function EditeazaFactura() {
           <section>
             <h2>Detalii Factură</h2>
             <div className="linie-formular">
-              {renderInput("Serie factură", "serie_factura", form, setForm)}
+              {renderInput("Serie factură", "serie", form, setForm)}
               <div className="camp">
                 <label>Număr factură</label>
-                <input value={form.numar_factura || ""} disabled />
+                <input value={form.numar || ""} disabled />
               </div>
               <div className="camp">
                 <label>Data emiterii</label>

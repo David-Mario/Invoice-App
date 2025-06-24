@@ -34,7 +34,7 @@ function AdaugaFactura() {
   });
 
   const [form, setForm] = useState({
-    serie_factura: "",
+    serie: "",
     data_emitere: new Date().toISOString().split("T")[0],
     modalitate_plata: "",
   });
@@ -139,15 +139,15 @@ function AdaugaFactura() {
   );
 
   const handleSalveazaFactura = async () => {
-    const serieInput = document.querySelector('input[name="serie_factura"]');
+    const serieInput = document.querySelector('input[name="serie"]');
     const metodaSelect = document.querySelector(
       'select[name="modalitate_plata"]'
     );
 
-    const serie_factura = serieInput?.value?.trim();
+    const serie = serieInput?.value?.trim();
     const modalitate_plata = metodaSelect?.value;
 
-    if (!serie_factura || !modalitate_plata) {
+    if (!serie || !modalitate_plata) {
       alert("Completează seria și metoda de plată.");
       return;
     }
@@ -160,39 +160,39 @@ function AdaugaFactura() {
 
     const dateFactura = {
       // date generale
-      serie_factura,
-      numar_factura: numarFactura,
+      serie,
+      numar: numarFactura,
       numar_chitanta: numarChitanta,
       data_emitere: form.data_emitere,
       modalitate_plata,
 
       // prestator (emitent)
-      emitent_nume_firma: prestator.nume_firma,
-      emitent_cui: prestator.cui,
-      numar_onrc_emitent: prestator.numar_onrc,
-      iban_emitent: prestator.iban,
-      banca_emitent: prestator.banca,
-      localitate_emitent: prestator.localitate,
-      cod_postal_emitent: prestator.cod_postal,
-      judet_emitent: prestator.judet,
-      adresa_emitent: prestator.adresa_completa,
-      telefon_emitent: prestator.telefon,
-      email_emitent: prestator.email,
+      prestator_nume_firma: prestator.nume_firma,
+      prestator_cui: prestator.cui,
+      numar_onrc_prestator: prestator.numar_onrc,
+      iban_prestator: prestator.iban,
+      banca_prestator: prestator.banca,
+      localitate_prestator: prestator.localitate,
+      cod_postal_prestator: prestator.cod_postal,
+      judet_prestator: prestator.judet,
+      adresa_prestator: prestator.adresa_completa,
+      telefon_prestator: prestator.telefon,
+      email_prestator: prestator.email,
       platitor_tva: prestator.platitor_tva,
       cota_tva: prestator.cota_tva,
 
       // beneficiar (destinatar)
-      destinatar_nume_firma: beneficiar.nume_firma,
-      destinatar_cui: beneficiar.cui,
-      numar_onrc_destinatar: beneficiar.numar_onrc,
-      iban_destinatar: beneficiar.iban,
-      banca_destinatar: beneficiar.banca,
-      localitate_destinatar: beneficiar.localitate,
-      cod_postal_destinatar: beneficiar.cod_postal,
-      judet_destinatar: beneficiar.judet,
-      adresa_destinatar: beneficiar.adresa_completa,
-      telefon_destinatar: beneficiar.telefon,
-      email_destinatar: beneficiar.email,
+      beneficiar_nume_firma: beneficiar.nume_firma,
+      beneficiar_cui: beneficiar.cui,
+      numar_onrc_beneficiar: beneficiar.numar_onrc,
+      iban_beneficiar: beneficiar.iban,
+      banca_beneficiar: beneficiar.banca,
+      localitate_beneficiar: beneficiar.localitate,
+      cod_postal_beneficiar: beneficiar.cod_postal,
+      judet_beneficiar: beneficiar.judet,
+      adresa_beneficiar: beneficiar.adresa_completa,
+      telefon_beneficiar: beneficiar.telefon,
+      email_beneficiar: beneficiar.email,
 
       // servicii
       servicii: serviciiValide,
@@ -340,11 +340,11 @@ function AdaugaFactura() {
               <div className="camp">
                 <label>Serie factură</label>
                 <input
-                  name="serie_factura"
-                  value={form.serie_factura || ""}
+                  name="serie"
+                  value={form.serie || ""}
                   placeholder="Serie factură (ex: FA)"
                   onChange={(e) =>
-                    handleChange(setForm, form, "serie_factura", e.target.value)
+                    handleChange(setForm, form, "serie", e.target.value)
                   }
                 />
               </div>
