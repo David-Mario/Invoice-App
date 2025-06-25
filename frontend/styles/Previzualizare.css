@@ -1,0 +1,11 @@
+.pagina-previzualizare {
+  padding: 40px;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.butoane-popup {
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+}

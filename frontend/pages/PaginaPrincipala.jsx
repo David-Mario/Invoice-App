@@ -18,6 +18,9 @@ function PaginaPrincipala() {
   const [cuiNou, setCuiNou] = useState("");
   const navigate = useNavigate();
   const token = localStorage.getItem("token");
+  const [notificareFacturaTrimisa, setNotificareFacturaTrimisa] =
+    useState(false);
+  const [facturaPreview, setFacturaPreview] = useState(null);
 
   const incarcaFacturi = () => {
     fetch("http://localhost:3000/facturile-mele", {
@@ -88,6 +91,32 @@ function PaginaPrincipala() {
     }
   };
 
+  const handleTrimiteFactura = async (idFactura) => {
+    try {
+      const res = await fetch(
+        `http://localhost:3000/trimite-factura/${idFactura}`,
+        {
+          method: "PUT",
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.message || "Eroare la trimitere!");
+      } else {
+        incarcaFacturi();
+        incarcaFacturiPrimite();
+
+        setNotificareFacturaTrimisa(true);
+        setTimeout(() => setNotificareFacturaTrimisa(false), 5000);
+      }
+    } catch (err) {
+      console.error("Eroare la trimitere:", err);
+      alert("Eroare de rețea!");
+    }
+  };
+
   return (
     <div className="layout">
       <div className="sidebar">
@@ -119,7 +148,9 @@ function PaginaPrincipala() {
       </div>
       <div className="pagina-container">
         <header className="pagina-header">
-          <h1>Facturi</h1>
+          <h1>
+            Salut, {profil.nume} {profil.prenume}!
+          </h1>
           <p>Aveți {facturi.length + facturiPrimite.length} facturi în total</p>
           <button
             className="btn-noua-factura"
@@ -168,7 +199,13 @@ function PaginaPrincipala() {
 
                         <div className="optiuni">
                           <div className="rand-butoane">
-                            <button>Descarcă</button>
+                            <button
+                              onClick={() =>
+                                navigate(`/previzualizare/${factura.id}`)
+                              }
+                            >
+                              Previzualizează
+                            </button>
                             <button
                               onClick={() =>
                                 navigate(`/editeaza-factura/${factura.id}`)
@@ -178,7 +215,11 @@ function PaginaPrincipala() {
                             </button>
                           </div>
                           <div className="rand-butoane">
-                            <button>Trimite</button>
+                            <button
+                              onClick={() => handleTrimiteFactura(factura.id)}
+                            >
+                              Trimite
+                            </button>
                             <button
                               onClick={() => {
                                 setFacturaDeSters(factura.id);
@@ -203,8 +244,9 @@ function PaginaPrincipala() {
               ) : (
                 <>
                   <div className="facturi-head">
-                    <span>#Cod</span>
-                    <span>Prestator</span>
+                    <span>#ID</span>
+                    <span>Servicii</span>
+                    <span>Serie+Număr</span>
                     <span>Sumă</span>
                     <span>Status</span>
                     <span>Opțiuni</span>
@@ -230,7 +272,13 @@ function PaginaPrincipala() {
 
                         <div className="optiuni">
                           <div className="rand-butoane">
-                            <button>Descarcă</button>
+                            <button
+                              onClick={() =>
+                                navigate(`/previzualizare/${factura.id}`)
+                              }
+                            >
+                              Previzualizează
+                            </button>
                             <button>Plătește</button>
                           </div>
                         </div>
@@ -306,6 +354,38 @@ function PaginaPrincipala() {
       )}
       {notificareSucces && (
         <div className="notificare-succes">Factura ștearsă!</div>
+      )}
+      {notificareFacturaTrimisa && (
+        <div className="notificare-succes">Factura trimisă cu succes!</div>
+      )}
+
+      {facturaPreview && (
+        <div className="popup-overlay">
+          <div className="popup-previzualizare">
+            <iframe
+              src={`http://localhost:3000/generare-pdf/${facturaPreview.id}`}
+              width="100%"
+              height="700px"
+              title="Previzualizare PDF"
+            />
+            <div className="butoane-popup">
+              <button
+                className="btn-anuleaza"
+                onClick={() => setFacturaPreview(null)}
+              >
+                Închide
+              </button>
+              <a
+                href={`http://localhost:3000/generare-pdf/${facturaPreview.id}?download=true`}
+                className="btn-trimite"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Descarcă
+              </a>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

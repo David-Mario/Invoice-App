@@ -6,6 +6,7 @@ import PaginaPrincipala from "../pages/PaginaPrincipala";
 import AdaugaFactura from "../pages/AdaugaFactura";
 import ProfilulMeu from "../pages/ProfilulMeu";
 import EditeazaFactura from "../pages/EditeazaFactura";
+import Previzualizare from "../pages/Previzualizare";
 
 const AppRoutes = () => {
   return (
@@ -18,6 +19,7 @@ const AppRoutes = () => {
         <Route path="/adauga-factura/:cui" element={<AdaugaFactura />} />
         <Route path="/editeaza-factura/:id" element={<EditeazaFactura />} />
         <Route path="/profil" element={<ProfilulMeu />} />
+        <Route path="/previzualizare/:id" element={<Previzualizare />} />
       </Routes>
     </BrowserRouter>
   );

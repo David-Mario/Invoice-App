@@ -356,6 +356,17 @@ body, html {
   justify-content: center;
 }
 
+.popup-previzualizare {
+  background: white;
+  width: 80%;
+  height: 750px;
+  padding: 20px;
+  overflow: hidden;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+}
+
 .notificare-succes {
   position: fixed;
     bottom: 30px;

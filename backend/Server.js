@@ -4,6 +4,8 @@ import { Sequelize, DataTypes } from 'sequelize';
 import mysql from 'mysql2/promise';
 import jwt from 'jsonwebtoken';
 import nodemailer from 'nodemailer';
+import PDFDocument from 'pdfkit';
+import { genereazaFacturaPDF } from './generateInvoice.js';
 
 const app = express();
 app.use(cors());
@@ -590,7 +592,7 @@ app.get('/facturile-primite', verificaToken, async (req, res) => {
 
     const facturiCuPrestator = facturi.map(f => ({
       ...f.toJSON(),
-      Prestator: prestatoriMapMap[f.prestator_cui] || null
+      Prestator: prestatoriMap[f.prestator_cui] || null
     }));
 
     res.json(facturiCuPrestator);
@@ -794,6 +796,40 @@ app.put('/actualizeaza-factura/:id', verificaToken, async (req, res) => {
   }
 });
 
+app.put('/trimite-factura/:id', verificaToken, async (req, res) => {
+  const { id } = req.params;
+
+  try {
+    const factura = await Factura.findByPk(id);
+
+    if (!factura) return res.status(404).json({ message: "Factura nu există." });
+    if (factura.prestator_cui !== req.utilizator.cui) {
+      return res.status(403).json({ message: "Nu ai dreptul să trimiți această factură." });
+    }
+
+    if (factura.status !== 'draft') {
+      return res.status(400).json({ message: "Factura a fost deja trimisă." });
+    }
+
+    await factura.update({ status: 'pending' });
+
+    // Trimite email beneficiarului
+    if (factura.email_beneficiar) {
+      await transporter.sendMail({
+        from: 'onlineinvoiceapp@gmail.com',
+        to: factura.email_beneficiar,
+        subject: 'Ați primit o nouă factură',
+        text: `Ați primit o nouă factură de la ${factura.prestator_nume_firma}. Vă rugăm să o vizualizați în platforma de e-facturare.`
+      });
+    }
+
+    res.json({ message: "Factura a fost trimisă cu succes!" });
+  } catch (err) {
+    console.error("Eroare la trimiterea facturii:", err);
+    res.status(500).json({ message: "Eroare la server." });
+  }
+});
+
 
 app.get('/prestator-date', verificaToken, async (req, res) => {
   try {
@@ -818,6 +854,173 @@ app.get('/beneficiar-date/:cui', async (req, res) => {
     console.error("Eroare la beneficiar-date:", err);
     res.status(500).json({ message: "Eroare la server." });
   }
+});
+
+
+// app.get('/generare-pdf/:id', async (req, res) => {
+//   const { id } = req.params;
+//   const { download } = req.query;
+
+//   const factura = await Factura.findByPk(id, {
+//     include: [FacturaItem]
+//   });
+
+//   if (!factura) return res.status(404).send("Factura nu există.");
+
+//   const doc = new PDFDocument();
+
+//   if (download) {
+//     res.setHeader('Content-disposition', `attachment; filename=factura-${factura.id}.pdf`);
+//   }
+//   res.setHeader('Content-type', 'application/pdf');
+//   doc.pipe(res);
+
+//   // Ex: generează antet, servicii, totaluri
+//   doc.fontSize(18).text(`Factura #${factura.serie}/${factura.numar}`, { align: 'center' });
+//   doc.moveDown();
+//   doc.fontSize(12).text(`Emitent: ${factura.prestator_nume_firma} (${factura.prestator_cui})`);
+//   doc.text(`Destinatar: ${factura.beneficiar_nume_firma} (${factura.beneficiar_cui})`);
+//   doc.moveDown();
+
+//   factura.FacturaItems.forEach((item, i) => {
+//     doc.text(`${i + 1}. ${item.denumire} - ${item.detalii} - ${item.cantitate} x ${item.pret_unitar} = ${item.valoare_totala.toFixed(2)} RON`);
+//   });
+
+//   doc.moveDown().fontSize(14).text(`Total: ${factura.suma_totala.toFixed(2)} RON`, { align: 'right' });
+
+//   if (factura.modalitate_plata === 'numerar') {
+//     doc.addPage().fontSize(16).text("CHITANȚĂ", { align: 'center' });
+//     doc.moveDown().fontSize(12).text(`Am primit suma de ${factura.suma_totala} lei de la ${factura.beneficiar_nume_firma}, reprezentând plata în numerar.`);
+//   }
+
+//   doc.end();
+// });
+
+
+// app.get('/generare-pdf/:id', async (req, res) => {
+//   const { id } = req.params;
+//   const { download } = req.query;
+
+//   const factura = await Factura.findByPk(id, {
+//     include: [FacturaItem]
+//   });
+
+//   if (!factura) return res.status(404).send("Factura nu există.");
+
+//   const doc = new PDFDocument({ size: "A4", margin: 40 });
+
+//   if (download) {
+//     res.setHeader('Content-disposition', `attachment; filename=factura-${factura.id}.pdf`);
+//   }
+//   res.setHeader('Content-type', 'application/pdf');
+//   doc.pipe(res);
+
+//   // ============ Antet general ============
+//   doc.fontSize(20).text("Factura", { align: "center" });
+//   doc.moveDown();
+
+  // ============ Furnizor & Client ============
+//   doc.fontSize(12).text("Furnizor", { underline: true });
+//   doc.text(factura.prestator_nume_firma);
+//   doc.text(`CUI/CIF: ${factura.prestator_cui}    R.C.: ${factura.numar_onrc_prestator || "-"}`);
+//   doc.text(`Adresa: ${factura.adresa_completa_prestator || factura.adresa_prestator || "-"}`);
+//   doc.text(`IBAN: ${factura.iban_prestator || "-"}`);
+//   doc.text(`Banca: ${factura.banca_prestator || "-"}`);
+//   doc.moveDown();
+
+//   doc.fontSize(12).text("Client", { underline: true });
+//   doc.text(factura.beneficiar_nume_firma);
+//   doc.text(`CUI/CIF: ${factura.beneficiar_cui}    R.C.: ${factura.numar_onrc_beneficiar || "-"}`);
+//   doc.text(`Adresa: ${factura.adresa_completa_beneficiar || factura.adresa_beneficiar || "-"}`);
+//   doc.moveDown();
+
+//   // ============ Detalii Factura ============
+//   doc.text(`FACTURA`, { align: "center", underline: true });
+//   doc.text(`Serie ${factura.serie}    Număr ${factura.numar}`);
+//   doc.text(`Data ${factura.data_emitere}`);
+//   doc.moveDown();
+
+//   // ============ Tabel produse ============
+//   doc.text("-RON-", { align: "center" });
+//   doc.moveDown();
+
+//   doc.text("Nr.crt.  Produse / Servicii                               Cantitate   Pret unitar   Valoare", { continued: false });
+//   doc.moveTo(doc.x, doc.y).lineTo(doc.page.width - doc.page.margins.right, doc.y).stroke();
+
+//   factura.FacturaItems.forEach((item, idx) => {
+//     const linie = `${idx + 1}. ${item.denumire} - ${item.detalii}`;
+//     doc.text(`${linie}\n              ${item.cantitate}          ${item.pret_unitar}           ${item.valoare_totala.toFixed(2)} RON`);
+//   });
+
+//   doc.moveDown();
+//   doc.fontSize(10).text("Factura valabilă fără semnătură și ștampilă conform cu art. 319 alin. 29 din Legea 227/2015 privind Codul fiscal.");
+//   doc.moveDown();
+
+//   doc.fontSize(12).text("Datele furnizorului:");
+//   doc.text(`${factura.prestator_nume_firma}`);
+//   doc.text(`C.I.: -`);
+
+//   doc.moveDown();
+//   doc.text("Date privind expediția:");
+//   doc.text("Numele delegatului:");
+//   doc.text("C.I. seria:        nr:");
+//   doc.text("Mijlocul de transport:");
+//   doc.text("Expedierea s-a făcut în prezența noastră la data de:           ora:");
+
+//   doc.moveDown();
+//   doc.fontSize(14).text(`Valoare factură: ${factura.suma_totala.toFixed(2)} RON`);
+//   doc.text(`Semnătura de primire:`);
+//   doc.text(`VALOAREA TOTALĂ: ${factura.suma_totala.toFixed(2)} RON`);
+  
+//   // ============ Chitanță, dacă plata este numerar ============
+//   if (factura.modalitate_plata === 'numerar') {
+//     doc.addPage();
+//     doc.fontSize(16).text("CHITANȚĂ", { align: "center" });
+//     doc.moveDown();
+
+//     doc.fontSize(12).text(`Unitatea`);
+//     doc.text(`${factura.prestator_nume_firma}`);
+//     doc.text(`CUI/CIF: ${factura.prestator_cui}    R.C.: ${factura.numar_onrc_prestator || "-"}`);
+//     doc.text(`Adresa: ${factura.adresa_completa_prestator || factura.adresa_prestator || "-"}`);
+//     doc.text(`IBAN: ${factura.iban_prestator || "-"}`);
+//     doc.text(`Banca: ${factura.banca_prestator || "-"}`);
+//     doc.moveDown();
+
+//     doc.text(`Serie ${factura.serie}    Număr ${factura.numar_chitanta}`);
+//     doc.text(`Data ${factura.data_emitere}`);
+//     doc.moveDown();
+
+//     doc.text(`Am primit de la ${factura.beneficiar_nume_firma}, CUI/CIF ${factura.beneficiar_cui}`);
+//     doc.text(`Suma de ${factura.suma_totala.toFixed(2)} lei, adică ${convertNumberToWords(factura.suma_totala)} lei,`);
+//     doc.text(`reprezentând contravaloarea facturii ${factura.serie} ${factura.numar} din ${factura.data_emitere}.`);
+//     doc.moveDown();
+
+//     doc.text("CASIER,");
+//   }
+
+//   doc.end();
+// });
+
+// function convertNumberToWords(n) {
+//   const formatter = new Intl.NumberFormat("ro-RO", { style: "currency", currency: "RON" });
+//   const text = formatter.format(n).replace("RON", "").trim();
+//   return text.replace(",", " și"); // ex: 112,50 => "112 și 50 bani"
+// }
+
+app.get('/generare-pdf/:id', async (req, res) => {
+  const { id } = req.params;
+  const { download } = req.query;
+
+  const factura = await Factura.findByPk(id, {
+    include: [FacturaItem]
+  });
+  if (!factura) return res.status(404).send("Factura nu există.");
+
+  if (download) {
+    res.setHeader('Content-Disposition', `attachment; filename=factura-${factura.id}.pdf`);
+  }
+
+  await genereazaFacturaPDF(factura, factura.FacturaItems, factura.modalitate_plata === 'numerar', res);
 });
 
 // ===============================
