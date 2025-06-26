@@ -147,16 +147,20 @@ function AdaugaFactura() {
     const serie = serieInput?.value?.trim();
     const modalitate_plata = metodaSelect?.value;
 
-    if (!serie || !modalitate_plata) {
-      alert("Completează seria și metoda de plată.");
-      return;
-    }
+    // if (!serie || !modalitate_plata) {
+    //   alert("Completează seria și metoda de plată.");
+    //   return;
+    // }
 
-    const serviciiValide = servicii.filter((s) => s.denumire?.trim() !== "");
-    if (serviciiValide.length === 0) {
-      alert("Adaugă cel puțin un serviciu!");
-      return;
-    }
+    // const serviciiValide = servicii.filter((s) => s.denumire?.trim() !== "");
+    // if (serviciiValide.length === 0) {
+    //   alert("Adaugă cel puțin un serviciu!");
+    //   return;
+    // }
+
+    const serviciiValide = Array.isArray(servicii)
+      ? servicii.filter((s) => s.denumire?.trim())
+      : [];
 
     const dateFactura = {
       // date generale

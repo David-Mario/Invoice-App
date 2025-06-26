@@ -14,19 +14,20 @@ function Login() {
 
   const validateForm = () => {
     const errors = {};
-    
+
     if (!email.trim()) {
       errors.email = "Adresa de email este obligatorie";
     } else if (!/\S+@\S+\.\S+/.test(email)) {
       errors.email = "Adresa de email nu este validă";
     }
-    
+
     if (!parola.trim()) {
       errors.parola = "Parola este obligatorie";
-    } else if (parola.length < 6) {
-      errors.parola = "Parola trebuie să aibă cel puțin 6 caractere";
     }
-    
+    // } else if (parola.length < 6) {
+    //   errors.parola = "Parola trebuie să aibă cel puțin 6 caractere";
+    // }
+
     setValidationErrors(errors);
     return Object.keys(errors).length === 0;
   };
@@ -63,17 +64,17 @@ function Login() {
   };
 
   const handleInputChange = (field, value) => {
-    if (field === 'email') {
+    if (field === "email") {
       setEmail(value);
-    } else if (field === 'parola') {
+    } else if (field === "parola") {
       setParola(value);
     }
-    
+
     // Clear validation error when user starts typing
     if (validationErrors[field]) {
-      setValidationErrors(prev => ({
+      setValidationErrors((prev) => ({
         ...prev,
-        [field]: ""
+        [field]: "",
       }));
     }
   };
@@ -94,27 +95,27 @@ function Login() {
             type="email"
             placeholder="Email"
             value={email}
-            onChange={(e) => handleInputChange('email', e.target.value)}
-            className={validationErrors.email ? 'error' : ''}
+            onChange={(e) => handleInputChange("email", e.target.value)}
+            className={validationErrors.email ? "error" : ""}
           />
           {validationErrors.email && (
             <span className="field-error">{validationErrors.email}</span>
           )}
         </div>
-        
+
         <div className="input-group">
           <input
             type="password"
             placeholder="Parolă"
             value={parola}
-            onChange={(e) => handleInputChange('parola', e.target.value)}
-            className={validationErrors.parola ? 'error' : ''}
+            onChange={(e) => handleInputChange("parola", e.target.value)}
+            className={validationErrors.parola ? "error" : ""}
           />
           {validationErrors.parola && (
             <span className="field-error">{validationErrors.parola}</span>
           )}
         </div>
-        
+
         <button type="submit">Autentificare</button>
         {eroare && <p className="eroare">{eroare}</p>}
       </form>

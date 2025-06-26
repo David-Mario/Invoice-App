@@ -135,7 +135,16 @@ function EditeazaFactura() {
           numar_chitanta: data.numar_chitanta || "",
         });
 
-        setServicii(data.FacturaItems || []);
+        let items = data.FacturaItems || [];
+        while (items.length < 4) {
+          items.push({
+            denumire: "",
+            detalii: "",
+            cantitate: 1,
+            pret_unitar: 0,
+          });
+        }
+        setServicii(items);
       } catch (err) {
         console.error("Eroare la fetch:", err);
         alert("Eroare la încărcarea facturii.");
@@ -158,12 +167,36 @@ function EditeazaFactura() {
           },
           body: JSON.stringify({
             ...form,
+            serie: form.serie,
             platitor_tva: prestator.platitor_tva,
             cota_tva: prestator.cota_tva,
+            modalitate_plata: form.modalitate_plata,
             banca_prestator: prestator.banca,
             servicii: servicii.filter((s) => s.denumire?.trim() !== ""),
-            ...prestator,
-            ...beneficiar,
+
+            // Prestator
+            prestator_nume_firma: prestator.nume_firma,
+            prestator_cui: prestator.cui,
+            numar_onrc_prestator: prestator.numar_onrc,
+            iban_prestator: prestator.iban,
+            localitate_prestator: prestator.localitate,
+            cod_postal_prestator: prestator.cod_postal,
+            judet_prestator: prestator.judet,
+            adresa_prestator: prestator.adresa_completa,
+            telefon_prestator: prestator.telefon,
+            email_prestator: prestator.email,
+
+            // Beneficiar
+            beneficiar_nume_firma: beneficiar.nume_firma,
+            beneficiar_cui: beneficiar.cui,
+            numar_onrc_beneficiar: beneficiar.numar_onrc,
+            iban_beneficiar: beneficiar.iban,
+            localitate_beneficiar: beneficiar.localitate,
+            cod_postal_beneficiar: beneficiar.cod_postal,
+            judet_beneficiar: beneficiar.judet,
+            adresa_beneficiar: beneficiar.adresa_completa,
+            telefon_beneficiar: beneficiar.telefon,
+            email_beneficiar: beneficiar.email,
           }),
         }
       );

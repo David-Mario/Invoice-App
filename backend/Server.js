@@ -17,14 +17,14 @@ const SECRET_KEY = "facturare_secret_key";//Definesc o cheie secretă pentru cri
 const connection = await mysql.createConnection({
   host: "127.0.0.1",
   user: "root",
-  password: "david",
+  password: "ana",
   port: 3306,
 });
 await connection.query("CREATE DATABASE IF NOT EXISTS facturaredb");
 await connection.end();
 
 
-const sequelize = new Sequelize('facturaredb', 'root', 'david', {
+const sequelize = new Sequelize('facturaredb', 'root', 'ana', {
   host: 'localhost',
   dialect: 'mysql',
 });
@@ -63,7 +63,7 @@ export const Utilizator = sequelize.define("Utilizator", {
   iban: { type: DataTypes.STRING, allowNull: true },
 
   tip: {
-    type: DataTypes.ENUM("firma", "pfa"),
+    type: DataTypes.ENUM("srl", "pfa"),
     allowNull: false
   },
 
@@ -254,8 +254,8 @@ app.post('/signup', async (req, res) => {
 
   try {
     // Verificăm tipul de persoană
-    if (!["firma", "pfa"].includes(tip)) {
-      return res.status(400).json({ message: "Tipul trebuie să fie 'firma' sau 'pfa'." });
+    if (!["srl", "pfa"].includes(tip)) {
+      return res.status(400).json({ message: "Tipul trebuie să fie 'srl' sau 'pfa'." });
     }
 
     // Validare câmpuri pentru firmă
@@ -413,9 +413,9 @@ app.post('/adauga-factura', verificaToken, async (req, res) => {
     email_beneficiar,
   } = req.body;
 
-  if (!beneficiar_cui || !Array.isArray(servicii) || servicii.length === 0) {
-    return res.status(400).json({ message: "Date lipsă sau invalide!" });
-  }
+  // if (!beneficiar_cui || !Array.isArray(servicii) || servicii.length === 0) {
+  //   return res.status(400).json({ message: "Date lipsă sau invalide!" });
+  // }
 
   try {
     // Validare utilizatori
@@ -462,7 +462,7 @@ app.post('/adauga-factura', verificaToken, async (req, res) => {
       numar,
       numar_chitanta,
       data_emitere,
-      modalitate_plata,
+      modalitate_plata: modalitate_plata || null,
       platitor_tva,
       cota_tva,
       banca_prestator,
@@ -694,7 +694,8 @@ app.get('/toate-facturile', async (req, res) => {
 app.put('/actualizeaza-factura/:id', verificaToken, async (req, res) => {
   const facturaId = req.params.id;
   const {
-  data_emitere,
+  serie,
+    data_emitere,
   platitor_tva,
   cota_tva,
   banca_prestator,
@@ -734,7 +735,8 @@ app.put('/actualizeaza-factura/:id', verificaToken, async (req, res) => {
 
     // actualizare factură
     await factura.update({
-  data_emitere,
+  serie,
+      data_emitere,
   platitor_tva,
   cota_tva,
   banca_prestator,
@@ -811,6 +813,25 @@ app.put('/trimite-factura/:id', verificaToken, async (req, res) => {
       return res.status(400).json({ message: "Factura a fost deja trimisă." });
     }
 
+    const servicii = await FacturaItem.findAll({ where: { factura_id: id } });
+
+    if (!factura.serie || !factura.modalitate_plata || !factura.data_emitere) {
+      return res.status(400).json({ message: "Factura nu este completă (serie, metodă de plată, dată lipsă)." });
+    }
+
+    if (!factura.prestator_nume_firma || !factura.beneficiar_nume_firma) {
+      return res.status(400).json({ message: "Datele prestatorului sau beneficiarului lipsesc." });
+    }
+
+    const serviciiValide = servicii.filter(s =>
+      s.denumire?.trim() !== "" && s.pret_unitar > 0 && s.cantitate > 0
+    );
+
+    if (serviciiValide.length === 0) {
+      return res.status(400).json({ message: "Factura trebuie să conțină cel puțin un serviciu complet." });
+    }
+
+
     await factura.update({ status: 'pending' });
 
     // Trimite email beneficiarului
@@ -856,156 +877,6 @@ app.get('/beneficiar-date/:cui', async (req, res) => {
   }
 });
 
-
-// app.get('/generare-pdf/:id', async (req, res) => {
-//   const { id } = req.params;
-//   const { download } = req.query;
-
-//   const factura = await Factura.findByPk(id, {
-//     include: [FacturaItem]
-//   });
-
-//   if (!factura) return res.status(404).send("Factura nu există.");
-
-//   const doc = new PDFDocument();
-
-//   if (download) {
-//     res.setHeader('Content-disposition', `attachment; filename=factura-${factura.id}.pdf`);
-//   }
-//   res.setHeader('Content-type', 'application/pdf');
-//   doc.pipe(res);
-
-//   // Ex: generează antet, servicii, totaluri
-//   doc.fontSize(18).text(`Factura #${factura.serie}/${factura.numar}`, { align: 'center' });
-//   doc.moveDown();
-//   doc.fontSize(12).text(`Emitent: ${factura.prestator_nume_firma} (${factura.prestator_cui})`);
-//   doc.text(`Destinatar: ${factura.beneficiar_nume_firma} (${factura.beneficiar_cui})`);
-//   doc.moveDown();
-
-//   factura.FacturaItems.forEach((item, i) => {
-//     doc.text(`${i + 1}. ${item.denumire} - ${item.detalii} - ${item.cantitate} x ${item.pret_unitar} = ${item.valoare_totala.toFixed(2)} RON`);
-//   });
-
-//   doc.moveDown().fontSize(14).text(`Total: ${factura.suma_totala.toFixed(2)} RON`, { align: 'right' });
-
-//   if (factura.modalitate_plata === 'numerar') {
-//     doc.addPage().fontSize(16).text("CHITANȚĂ", { align: 'center' });
-//     doc.moveDown().fontSize(12).text(`Am primit suma de ${factura.suma_totala} lei de la ${factura.beneficiar_nume_firma}, reprezentând plata în numerar.`);
-//   }
-
-//   doc.end();
-// });
-
-
-// app.get('/generare-pdf/:id', async (req, res) => {
-//   const { id } = req.params;
-//   const { download } = req.query;
-
-//   const factura = await Factura.findByPk(id, {
-//     include: [FacturaItem]
-//   });
-
-//   if (!factura) return res.status(404).send("Factura nu există.");
-
-//   const doc = new PDFDocument({ size: "A4", margin: 40 });
-
-//   if (download) {
-//     res.setHeader('Content-disposition', `attachment; filename=factura-${factura.id}.pdf`);
-//   }
-//   res.setHeader('Content-type', 'application/pdf');
-//   doc.pipe(res);
-
-//   // ============ Antet general ============
-//   doc.fontSize(20).text("Factura", { align: "center" });
-//   doc.moveDown();
-
-  // ============ Furnizor & Client ============
-//   doc.fontSize(12).text("Furnizor", { underline: true });
-//   doc.text(factura.prestator_nume_firma);
-//   doc.text(`CUI/CIF: ${factura.prestator_cui}    R.C.: ${factura.numar_onrc_prestator || "-"}`);
-//   doc.text(`Adresa: ${factura.adresa_completa_prestator || factura.adresa_prestator || "-"}`);
-//   doc.text(`IBAN: ${factura.iban_prestator || "-"}`);
-//   doc.text(`Banca: ${factura.banca_prestator || "-"}`);
-//   doc.moveDown();
-
-//   doc.fontSize(12).text("Client", { underline: true });
-//   doc.text(factura.beneficiar_nume_firma);
-//   doc.text(`CUI/CIF: ${factura.beneficiar_cui}    R.C.: ${factura.numar_onrc_beneficiar || "-"}`);
-//   doc.text(`Adresa: ${factura.adresa_completa_beneficiar || factura.adresa_beneficiar || "-"}`);
-//   doc.moveDown();
-
-//   // ============ Detalii Factura ============
-//   doc.text(`FACTURA`, { align: "center", underline: true });
-//   doc.text(`Serie ${factura.serie}    Număr ${factura.numar}`);
-//   doc.text(`Data ${factura.data_emitere}`);
-//   doc.moveDown();
-
-//   // ============ Tabel produse ============
-//   doc.text("-RON-", { align: "center" });
-//   doc.moveDown();
-
-//   doc.text("Nr.crt.  Produse / Servicii                               Cantitate   Pret unitar   Valoare", { continued: false });
-//   doc.moveTo(doc.x, doc.y).lineTo(doc.page.width - doc.page.margins.right, doc.y).stroke();
-
-//   factura.FacturaItems.forEach((item, idx) => {
-//     const linie = `${idx + 1}. ${item.denumire} - ${item.detalii}`;
-//     doc.text(`${linie}\n              ${item.cantitate}          ${item.pret_unitar}           ${item.valoare_totala.toFixed(2)} RON`);
-//   });
-
-//   doc.moveDown();
-//   doc.fontSize(10).text("Factura valabilă fără semnătură și ștampilă conform cu art. 319 alin. 29 din Legea 227/2015 privind Codul fiscal.");
-//   doc.moveDown();
-
-//   doc.fontSize(12).text("Datele furnizorului:");
-//   doc.text(`${factura.prestator_nume_firma}`);
-//   doc.text(`C.I.: -`);
-
-//   doc.moveDown();
-//   doc.text("Date privind expediția:");
-//   doc.text("Numele delegatului:");
-//   doc.text("C.I. seria:        nr:");
-//   doc.text("Mijlocul de transport:");
-//   doc.text("Expedierea s-a făcut în prezența noastră la data de:           ora:");
-
-//   doc.moveDown();
-//   doc.fontSize(14).text(`Valoare factură: ${factura.suma_totala.toFixed(2)} RON`);
-//   doc.text(`Semnătura de primire:`);
-//   doc.text(`VALOAREA TOTALĂ: ${factura.suma_totala.toFixed(2)} RON`);
-  
-//   // ============ Chitanță, dacă plata este numerar ============
-//   if (factura.modalitate_plata === 'numerar') {
-//     doc.addPage();
-//     doc.fontSize(16).text("CHITANȚĂ", { align: "center" });
-//     doc.moveDown();
-
-//     doc.fontSize(12).text(`Unitatea`);
-//     doc.text(`${factura.prestator_nume_firma}`);
-//     doc.text(`CUI/CIF: ${factura.prestator_cui}    R.C.: ${factura.numar_onrc_prestator || "-"}`);
-//     doc.text(`Adresa: ${factura.adresa_completa_prestator || factura.adresa_prestator || "-"}`);
-//     doc.text(`IBAN: ${factura.iban_prestator || "-"}`);
-//     doc.text(`Banca: ${factura.banca_prestator || "-"}`);
-//     doc.moveDown();
-
-//     doc.text(`Serie ${factura.serie}    Număr ${factura.numar_chitanta}`);
-//     doc.text(`Data ${factura.data_emitere}`);
-//     doc.moveDown();
-
-//     doc.text(`Am primit de la ${factura.beneficiar_nume_firma}, CUI/CIF ${factura.beneficiar_cui}`);
-//     doc.text(`Suma de ${factura.suma_totala.toFixed(2)} lei, adică ${convertNumberToWords(factura.suma_totala)} lei,`);
-//     doc.text(`reprezentând contravaloarea facturii ${factura.serie} ${factura.numar} din ${factura.data_emitere}.`);
-//     doc.moveDown();
-
-//     doc.text("CASIER,");
-//   }
-
-//   doc.end();
-// });
-
-// function convertNumberToWords(n) {
-//   const formatter = new Intl.NumberFormat("ro-RO", { style: "currency", currency: "RON" });
-//   const text = formatter.format(n).replace("RON", "").trim();
-//   return text.replace(",", " și"); // ex: 112,50 => "112 și 50 bani"
-// }
 
 app.get('/generare-pdf/:id', async (req, res) => {
   const { id } = req.params;

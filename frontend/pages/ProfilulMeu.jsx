@@ -1,4 +1,3 @@
-// src/pages/ProfilulMeu.jsx
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "../styles/ProfilulMeu.css";
@@ -83,201 +82,271 @@ function ProfilulMeu() {
 
   return (
     <div className="pagina-profil">
-      <h1>Profilul meu</h1>
-
-      <div className="profil-grid">
-        <div className="profil-stanga">
+      <div className="profil-card profil-card-desktop">
+        <div className="profil-sidebar">
           <img src={noPfp} alt="Profil" className="profil-mare" />
-        </div>
-
-        <div className="profil-dreapta">
-          <h2>
+          <div className="profil-nume-email">
+            <div className="profil-nume">
+              {profil.nume || "–"} {profil.prenume || ""}
+            </div>
+            <div className="profil-email">{profil.email || "–"}</div>
+          </div>
+          <div className="butoane-profil-vertical">
             {editMode ? (
               <>
+                <button
+                  className="btn-secondary"
+                  onClick={() => setEditMode(false)}
+                >
+                  Renunță
+                </button>
+                <button className="btn-primary" onClick={handleSalvare}>
+                  Salvează
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  className="btn-primary"
+                  onClick={() => setEditMode(true)}
+                >
+                  Editează
+                </button>
+                <button className="btn-secondary" onClick={() => navigate("/")}>
+                  Delogare
+                </button>
+                <button
+                  onClick={() => setShowConfirmDelete(true)}
+                  className="btn-danger btn-danger-vertical"
+                  style={{ marginTop: "2.5rem" }}
+                >
+                  Șterge cont
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+        <div className="profil-content">
+          <h1 className="profil-titlu">Profilul meu</h1>
+          {/* Secțiune Date personale */}
+          <h3 className="sectiune-titlu">Date personale</h3>
+          {editMode ? (
+            <div className="profil-grid-edit">
+              <div>
                 <label>Nume</label>
                 <input
                   name="nume"
                   value={form.nume || ""}
                   onChange={handleChange}
                 />
+              </div>
+              <div>
                 <label>Prenume</label>
                 <input
                   name="prenume"
                   value={form.prenume || ""}
                   onChange={handleChange}
                 />
-              </>
-            ) : (
-              `${profil.nume} ${profil.prenume}`
-            )}
-          </h2>
-
-          {editMode ? (
-            <>
-              <label>Email</label>
-              <input
-                name="email"
-                value={form.email || ""}
-                onChange={handleChange}
-              />
-              <label>Telefon</label>
-              <input
-                name="telefon"
-                value={form.telefon || ""}
-                onChange={handleChange}
-              />
-            </>
+              </div>
+              <div style={{ gridColumn: "1 / span 2" }}>
+                <label>Email</label>
+                <input
+                  name="email"
+                  value={form.email || ""}
+                  onChange={handleChange}
+                />
+              </div>
+              <div>
+                <label>Telefon</label>
+                <input
+                  name="telefon"
+                  value={form.telefon || ""}
+                  onChange={handleChange}
+                />
+              </div>
+            </div>
           ) : (
-            <>
-              <p>
-                <strong>Email:</strong> {profil.email}
-              </p>
-              <p>
-                <strong>Telefon:</strong> {profil.telefon || "–"}
-              </p>
-            </>
+            <div className="profil-campuri">
+              <div className="profil-camp">
+                <span className="profil-label">Nume:</span> {profil.nume || "–"}
+              </div>
+              <div className="profil-camp">
+                <span className="profil-label">Prenume:</span>{" "}
+                {profil.prenume || "–"}
+              </div>
+              <div className="profil-camp">
+                <span className="profil-label">Email:</span>{" "}
+                {profil.email || "–"}
+              </div>
+              <div className="profil-camp">
+                <span className="profil-label">Telefon:</span>{" "}
+                {profil.telefon || "–"}
+              </div>
+            </div>
           )}
-
-          <h3>Adresă</h3>
+          {/* Secțiune Adresă */}
+          <h3 className="sectiune-titlu">Adresă</h3>
           {editMode ? (
-            <>
-              <label>Țară</label>
-              <input
-                name="tara"
-                value={form.tara || ""}
-                onChange={handleChange}
-              />
-              <label>Oraș</label>
-              <input
-                name="oras"
-                value={form.oras || ""}
-                onChange={handleChange}
-              />
-              <label>Localitate</label>
-              <input
-                name="localitate"
-                value={form.localitate || ""}
-                onChange={handleChange}
-              />
-              <label>Județ</label>
-              <input
-                name="judet"
-                value={form.judet || ""}
-                onChange={handleChange}
-              />
-              <label>Cod poștal</label>
-              <input
-                name="cod_postal"
-                value={form.cod_postal || ""}
-                onChange={handleChange}
-              />
-              <label>Strada</label>
-              <input
-                name="strada"
-                value={form.strada || ""}
-                onChange={handleChange}
-              />
-              <label>Adresă completă</label>
-              <input
-                name="adresa_completa"
-                value={form.adresa_completa || ""}
-                onChange={handleChange}
-              />
-            </>
+            <div className="profil-grid-edit">
+              <div>
+                <label>Țară</label>
+                <input
+                  name="tara"
+                  value={form.tara || ""}
+                  onChange={handleChange}
+                />
+              </div>
+              <div>
+                <label>Oraș</label>
+                <input
+                  name="oras"
+                  value={form.oras || ""}
+                  onChange={handleChange}
+                />
+              </div>
+              <div>
+                <label>Localitate</label>
+                <input
+                  name="localitate"
+                  value={form.localitate || ""}
+                  onChange={handleChange}
+                />
+              </div>
+              <div>
+                <label>Județ</label>
+                <input
+                  name="judet"
+                  value={form.judet || ""}
+                  onChange={handleChange}
+                />
+              </div>
+              <div>
+                <label>Cod poștal</label>
+                <input
+                  name="cod_postal"
+                  value={form.cod_postal || ""}
+                  onChange={handleChange}
+                />
+              </div>
+              <div style={{ gridColumn: "1 / span 2" }}>
+                <label>Strada</label>
+                <input
+                  name="strada"
+                  value={form.strada || ""}
+                  onChange={handleChange}
+                />
+              </div>
+              <div style={{ gridColumn: "1 / span 2" }}>
+                <label>Adresă completă</label>
+                <input
+                  name="adresa_completa"
+                  value={form.adresa_completa || ""}
+                  onChange={handleChange}
+                />
+              </div>
+            </div>
           ) : (
-            <ul>
-              <li>
-                <strong>Țară:</strong> {profil.tara || "–"}
-              </li>
-              <li>
-                <strong>Oraș:</strong> {profil.oras || "–"}
-              </li>
-              <li>
-                <strong>Localitate:</strong> {profil.localitate || "–"}
-              </li>
-              <li>
-                <strong>Județ:</strong> {profil.judet || "–"}
-              </li>
-              <li>
-                <strong>Cod poștal:</strong> {profil.cod_postal || "–"}
-              </li>
-              <li>
-                <strong>Strada:</strong> {profil.strada || "–"}
-              </li>
-              <li>
-                <strong>Adresă completă:</strong>{" "}
+            <div className="profil-grid-view">
+              <div className="profil-camp">
+                <span className="profil-label">Țară:</span> {profil.tara || "–"}
+              </div>
+              <div className="profil-camp">
+                <span className="profil-label">Oraș:</span> {profil.oras || "–"}
+              </div>
+              <div className="profil-camp">
+                <span className="profil-label">Localitate:</span>{" "}
+                {profil.localitate || "–"}
+              </div>
+              <div className="profil-camp">
+                <span className="profil-label">Județ:</span>{" "}
+                {profil.judet || "–"}
+              </div>
+              <div className="profil-camp">
+                <span className="profil-label">Cod poștal:</span>{" "}
+                {profil.cod_postal || "–"}
+              </div>
+              <div className="profil-camp" style={{ gridColumn: "1 / span 2" }}>
+                <span className="profil-label">Strada:</span>{" "}
+                {profil.strada || "–"}
+              </div>
+              <div className="profil-camp" style={{ gridColumn: "1 / span 2" }}>
+                <span className="profil-label">Adresă completă:</span>{" "}
                 {profil.adresa_completa || "–"}
-              </li>
-            </ul>
+              </div>
+            </div>
           )}
-
-          <h3>Firmă</h3>
+          {/* Secțiune Firmă */}
+          <h3 className="sectiune-titlu">Firmă</h3>
           {editMode ? (
-            <>
-              <label>Nume firmă</label>
-              <input
-                name="nume_firma"
-                value={form.nume_firma || ""}
-                onChange={handleChange}
-              />
-              <label>Tip</label>
-              <input
-                name="tip"
-                value={form.tip || ""}
-                onChange={handleChange}
-              />
-              <label>CUI</label>
-              <input
-                name="cui"
-                value={form.cui || ""}
-                onChange={handleChange}
-              />
-              <label>Număr ONRC</label>
-              <input
-                name="numar_onrc"
-                value={form.numar_onrc || ""}
-                onChange={handleChange}
-              />
-            </>
+            <div className="profil-grid-edit">
+              <div style={{ gridColumn: "1 / span 2" }}>
+                <label>Nume firmă</label>
+                <input
+                  name="nume_firma"
+                  value={form.nume_firma || ""}
+                  onChange={handleChange}
+                />
+              </div>
+              <div>
+                <label>Tip</label>
+                <select
+                  name="tip"
+                  value={form.tip || ""}
+                  onChange={handleChange}
+                  style={{
+                    width: "100%",
+                    padding: "1.1rem 1.2rem",
+                    borderRadius: "14px",
+                    border: "1.5px solid #cbd5e1",
+                    fontSize: "1rem",
+                    background: "#f9fafb",
+                    color: "#111827",
+                    fontFamily: "inherit",
+                    fontWeight: 400,
+                  }}
+                >
+                  <option value="">Alege tipul</option>
+                  <option value="PFA">PFA</option>
+                  <option value="SRL">SRL</option>
+                </select>
+              </div>
+              <div>
+                <label>CUI</label>
+                <input
+                  name="cui"
+                  value={form.cui || ""}
+                  onChange={handleChange}
+                />
+              </div>
+              <div>
+                <label>Număr ONRC</label>
+                <input
+                  name="numar_onrc"
+                  value={form.numar_onrc || ""}
+                  onChange={handleChange}
+                />
+              </div>
+            </div>
           ) : (
-            <ul>
-              <li>
-                <strong>{profil.nume_firma}</strong> ({profil.tip})
-              </li>
-              <li>
-                <strong>CUI:</strong> {profil.cui}
-              </li>
-              <li>
-                <strong>Număr ONRC:</strong> {profil.numar_onrc || "–"}
-              </li>
-            </ul>
+            <div className="profil-campuri">
+              <div className="profil-camp">
+                <span className="profil-label">Nume firmă:</span>{" "}
+                {profil.nume_firma || "–"}
+              </div>
+              <div className="profil-camp">
+                <span className="profil-label">Tip:</span> {profil.tip || "–"}
+              </div>
+              <div className="profil-camp">
+                <span className="profil-label">CUI:</span> {profil.cui || "–"}
+              </div>
+              <div className="profil-camp">
+                <span className="profil-label">Număr ONRC:</span>{" "}
+                {profil.numar_onrc || "–"}
+              </div>
+            </div>
           )}
         </div>
       </div>
-
-      <div className="butoane-profil">
-        {editMode ? (
-          <>
-            <button onClick={() => setEditMode(false)}>Renunță</button>
-            <button onClick={handleSalvare}>Salvează</button>
-          </>
-        ) : (
-          <>
-            <button onClick={() => navigate("/pagina-principala")}>
-              ← Înapoi
-            </button>
-            <button onClick={() => setEditMode(true)}>Editează</button>
-            <button onClick={() => navigate("/")}>Delogare</button>
-            <button
-              onClick={() => setShowConfirmDelete(true)}
-              className="btn-danger"
-            >
-              Șterge cont
-            </button>
-          </>
-        )}
-      </div>
-
       {showConfirmDelete && (
         <div className="popup-overlay">
           <div className="popup-confirm">

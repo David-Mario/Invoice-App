@@ -1,4 +1,4 @@
-.pagina-profil {
+/* .pagina-profil {
   background-color: #141625;
   color: white;
   padding: 2rem;
@@ -137,4 +137,611 @@ ul li {
   border: none;
   border-radius: 6px;
   cursor: pointer;
+} */
+
+/* Modern Profile Design - Consistent with Login/SignUp */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body, html {
+  height: 100%;
+  width: 100%;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  overflow: hidden;
+}
+
+.pagina-profil {
+  min-height: 100vh;
+  width: 100vw;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 25%, #334155 50%, #475569 75%, #64748b 100%);
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  overflow: hidden;
+  color: #111827;
+}
+
+.pagina-profil::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: 
+    radial-gradient(circle at 30% 20%, rgba(148, 163, 184, 0.03) 0%, transparent 50%),
+    radial-gradient(circle at 70% 80%, rgba(71, 85, 105, 0.02) 0%, transparent 50%);
+  animation: float 30s ease-in-out infinite;
+  z-index: 1;
+}
+
+.pagina-profil::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: 
+    radial-gradient(circle at 20% 80%, rgba(148, 163, 184, 0.04) 0%, transparent 40%),
+    radial-gradient(circle at 80% 20%, rgba(71, 85, 105, 0.03) 0%, transparent 40%),
+    radial-gradient(circle at 40% 40%, rgba(100, 116, 139, 0.02) 0%, transparent 40%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  33% { transform: translateY(-10px) rotate(0.5deg); }
+  66% { transform: translateY(5px) rotate(-0.5deg); }
+}
+
+.profil-card {
+  background: #fff;
+  border-radius: 24px;
+  padding: 2.5rem 2rem;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.10), 0 0 0 1px rgba(203,213,225,0.10);
+  width: 100%;
+  max-width: 600px;
+  position: relative;
+  z-index: 3;
+  margin: 2.5rem auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2.2rem;
+  align-items: center;
+}
+
+.profil-card h1 {
+  font-size: 2.2rem;
+  font-weight: 700;
+  color: #1e293b;
+  margin-bottom: 1.2rem;
+  text-align: center;
+  letter-spacing: -1px;
+}
+
+h2, h3 {
+  color: #111827;
+  font-weight: 700;
+  margin-bottom: 1rem;
+  letter-spacing: -1px;
+  text-shadow: none;
+}
+
+ul {
+  list-style: none;
+  padding: 0;
+  margin-bottom: 1.5rem;
+}
+
+ul li {
+  margin-bottom: 0.5rem;
+  font-size: 1rem;
+}
+
+.profil-avatar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 2rem;
+  width: 100%;
+}
+
+.profil-mare {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  border: 4px solid #3b82f6;
+  box-shadow: 0 4px 24px 0 rgba(59,130,246,0.10), 0 1.5px 8px 0 rgba(59,130,246,0.08);
+  object-fit: cover;
+  background: #f1f5f9;
+  margin-bottom: 0.7rem;
+  display: block;
+}
+
+.profil-grid {
+  display: flex;
+  gap: 2.5rem;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-bottom: 2.5rem;
+}
+
+.profil-stanga {
+  flex: 0 0 150px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  margin-right: 2rem;
+}
+
+.profil-dreapta {
+  width: 100%;
+  max-width: 400px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.profil-dreapta h2 {
+  text-align: center;
+  font-size: 1.3rem;
+  margin-bottom: 1.2rem;
+}
+
+.profil-dreapta ul {
+  width: 100%;
+  padding-left: 0;
+}
+
+.profil-dreapta ul li {
+  text-align: left;
+  width: 100%;
+}
+
+.profil-dreapta p,
+.profil-dreapta ul li,
+.profil-dreapta label {
+  color: #111827;
+}
+
+.profil-dreapta label {
+  font-weight: 600;
+  margin-top: 1.2rem;
+  margin-bottom: 0.4rem;
+  font-size: 1rem;
+}
+
+.profil-dreapta input,
+.profil-grid-edit input,
+.profil-grid-edit select {
+  width: 100%;
+  padding: 0.4rem;
+  margin-bottom: 0.5rem;
+  background-color: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  color: #111827;
+  border-radius: 6px;
+  font-size: 1rem;
+  font-family: inherit;
+  font-weight: 400;
+  box-sizing: border-box;
+  box-shadow: none;
+  transition: border-color 0.2s;
+}
+
+.profil-dreapta input:focus,
+.profil-grid-edit input:focus,
+.profil-grid-edit select:focus {
+  outline: none;
+  border-color: #3b82f6;
+  background: #fff;
+}
+
+.profil-dreapta input.error {
+  border-color: #dc2626;
+  background: #fee2e2;
+}
+
+.field-error {
+  color: #dc2626;
+  font-size: 0.8rem;
+  font-weight: 500;
+  margin-left: 0.5rem;
+  animation: slideInError 0.3s ease;
+  white-space: nowrap;
+}
+
+@keyframes slideInError {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.butoane-profil {
+  display: flex;
+  gap: 1.2rem;
+  flex-wrap: wrap;
+  margin-top: 2.2rem;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #3b82f6 0%, #64748b 100%);
+  color: #fff;
+  font-weight: 700;
+  border: none;
+  border-radius: 12px;
+  padding: 0.9rem 1.8rem;
+  box-shadow: 0 2px 8px rgba(59, 130, 246, 0.10);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  cursor: pointer;
+  margin-right: 0.5rem;
+  margin-bottom: 0.5rem;
+  display: inline-block;
+}
+
+.btn-primary:hover {
+  background: linear-gradient(135deg, #2563eb 0%, #475569 100%);
+  box-shadow: 0 4px 16px rgba(59, 130, 246, 0.13);
+}
+
+.btn-secondary {
+  background: #f1f5f9;
+  color: #334155;
+  border: 2px solid #cbd5e1;
+  font-weight: 600;
+  border-radius: 12px;
+  padding: 0.9rem 1.8rem;
+  margin-right: 0.5rem;
+  margin-bottom: 0.5rem;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  cursor: pointer;
+  display: inline-block;
+}
+
+.btn-secondary:hover {
+  background: #e0e7ef;
+  border-color: #3b82f6;
+  color: #3b82f6;
+}
+
+.btn-danger {
+  background: linear-gradient(135deg, #ef4444 0%, #f87171 100%);
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  padding: 0.9rem 1.8rem;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(239, 68, 68, 0.10);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  cursor: pointer;
+  margin-top: 2.2rem;
+  margin-bottom: 0.5rem;
+  display: inline-block;
+  width: 100%;
+  max-width: 300px;
+}
+
+.btn-danger:hover {
+  background: linear-gradient(135deg, #dc2626 0%, #f87171 100%);
+  box-shadow: 0 4px 16px rgba(239, 68, 68, 0.13);
+}
+
+/* Popup confirmare stergere cont */
+.popup-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+}
+
+.popup-confirm {
+  background: white;
+  padding: 2rem;
+  border-radius: 20px;
+  width: 400px;
+  text-align: center;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+}
+
+.popup-confirm h3 {
+  color: #141625;
+  margin-bottom: 1rem;
+}
+
+.popup-confirm .butoane-popup {
+  display: flex;
+  justify-content: space-around;
+  margin-top: 1rem;
+}
+
+.popup-confirm .btn-danger {
+  background: linear-gradient(135deg, #ef4444 0%, #f87171 100%);
+  color: white;
+  border: none;
+  padding: 0.9rem 1.8rem;
+  border-radius: 12px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.popup-confirm button {
+  padding: 0.9rem 1.8rem;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+@media (max-width: 768px) {
+  .profil-card {
+    padding: 1.2rem 0.5rem;
+    max-width: 98vw;
+  }
+  .profil-grid {
+    flex-direction: column;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+  .pagina-profil {
+    padding: 0;
+  }
+  .profil-stanga {
+    margin-right: 0;
+    margin-bottom: 1.5rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .profil-card {
+    padding: 0.5rem 0.2rem;
+    max-width: 99vw;
+  }
+  .profil-mare {
+    width: 80px;
+    height: 80px;
+  }
+  .profil-dreapta {
+    max-width: 98vw;
+  }
+  .profil-label {
+    min-width: 90px;
+    font-size: 0.98rem;
+  }
+  .sectiune-titlu {
+    font-size: 1rem;
+    margin-top: 1.2rem;
+    margin-bottom: 0.7rem;
+  }
+}
+
+.pagina-profil > div[style*="marginTop: 2rem"],
+.pagina-profil > div[style*="marginTop: 2.5rem"] {
+  margin-top: 0 !important;
+  margin-bottom: 0;
+  text-align: center;
+  width: 100%;
+  display: block;
+  justify-content: center;
+}
+
+.sectiune-titlu {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #3b82f6;
+  margin-top: 2rem;
+  margin-bottom: 1rem;
+  text-align: left;
+  width: 100%;
+}
+
+.profil-campuri {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-bottom: 1.2rem;
+}
+
+.profil-camp {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 0.5rem;
+  font-size: 1rem;
+  color: #111827;
+  width: 100%;
+}
+
+.profil-label {
+  min-width: 120px;
+  font-weight: 600;
+  color: #475569;
+  text-align: left;
+  display: inline-block;
+}
+
+.profil-card-desktop {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: center;
+  background: #fff;
+  border-radius: 24px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.10), 0 0 0 1px rgba(203,213,225,0.10);
+  padding: 2.5rem 2rem 2.5rem 2rem;
+  max-width: 950px;
+  margin: 3rem auto;
+  min-height: 550px;
+}
+
+.profil-sidebar {
+  min-width: 260px;
+  max-width: 300px;
+  background: transparent;
+  border-right: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 1.2rem 0 0;
+  height: 100%;
+  box-shadow: none;
+}
+
+.profil-nume-email {
+  margin-top: 0.5rem;
+  margin-bottom: 1.2rem;
+  text-align: center;
+}
+
+.profil-nume {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #1e293b;
+  margin-bottom: 0.1rem;
+}
+
+.profil-email {
+  font-size: 0.98rem;
+  color: #64748b;
+}
+
+.butoane-profil-vertical {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  width: 100%;
+  align-items: stretch;
+  margin-top: 0.5rem;
+}
+
+.btn-danger-vertical {
+  margin-top: 2.2rem !important;
+}
+
+.profil-content {
+  flex: 1;
+  padding-left: 2.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  max-height: 80vh;
+  overflow-y: auto;
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.profil-titlu {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #1e293b;
+  margin-bottom: 1.5rem;
+  text-align: left;
+}
+
+@media (max-width: 1100px) {
+  .profil-card-desktop {
+    max-width: 99vw;
+    padding: 1.2rem 0.5rem;
+  }
+  .profil-content {
+    padding-left: 1.2rem;
+  }
+  .profil-sidebar {
+    padding-right: 1rem;
+  }
+}
+
+.profil-grid-view {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.7rem 2.2rem;
+  width: 100%;
+  margin-bottom: 1.2rem;
+}
+
+.profil-grid-view .profil-camp {
+  margin-bottom: 0;
+}
+
+.profil-grid-edit {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.1rem 2.2rem;
+  width: 100%;
+  margin-bottom: 1.2rem;
+}
+
+.profil-grid-edit label {
+  font-weight: 600;
+  color: #475569;
+  margin-bottom: 0.3rem;
+  display: block;
+}
+
+.profil-grid-edit input,
+.profil-dreapta input,
+.profil-grid-edit select {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.profil-grid-edit input:focus {
+  outline: none;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.10);
+  background: #fff;
+}
+
+@media (max-width: 1100px) {
+  .profil-grid-view, .profil-grid-edit {
+    grid-template-columns: 1fr;
+    gap: 0.7rem 0;
+  }
+}
+
+/* Scrollbar modern și discret */
+.profil-content::-webkit-scrollbar {
+  width: 8px;
+}
+.profil-content::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border-radius: 4px;
+}
+.profil-content::-webkit-scrollbar-thumb {
+  background: #b6c3d1;
+  border-radius: 4px;
+}
+.profil-content::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
 }

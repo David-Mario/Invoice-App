@@ -22,44 +22,50 @@ function SignUp() {
   const handleChange = (e) => {
     const { name, value } = e.target;
     setForm((prev) => ({ ...prev, [name]: value }));
-    
+
     // Clear error when user starts typing
     if (errors[name]) {
-      setErrors(prev => ({ ...prev, [name]: "" }));
+      setErrors((prev) => ({ ...prev, [name]: "" }));
     }
   };
 
   const validateForm = () => {
     const newErrors = {};
-    
+
     // Required fields validation
     if (!form.nume.trim()) newErrors.nume = "Numele este obligatoriu";
     if (!form.prenume.trim()) newErrors.prenume = "Prenumele este obligatoriu";
     if (!form.email.trim()) newErrors.email = "Email-ul este obligatoriu";
     if (!form.parola.trim()) newErrors.parola = "Parola este obligatorie";
-    if (!form.confirmaParola.trim()) newErrors.confirmaParola = "Confirmarea parolei este obligatorie";
-    
+    if (!form.confirmaParola.trim())
+      newErrors.confirmaParola = "Confirmarea parolei este obligatorie";
+
     // Email validation
     if (form.email.trim() && !/\S+@\S+\.\S+/.test(form.email)) {
       newErrors.email = "Email-ul nu este valid";
     }
-    
+
     // Password validation
-    if (form.parola.trim() && form.parola.length < 6) {
-      newErrors.parola = "Parola trebuie să aibă cel puțin 6 caractere";
-    }
-    
+    // if (form.parola.trim() && form.parola.length < 6) {
+    //   newErrors.parola = "Parola trebuie să aibă cel puțin 6 caractere";
+    // }
+
     // Password confirmation validation
-    if (form.parola.trim() && form.confirmaParola.trim() && form.parola !== form.confirmaParola) {
+    if (
+      form.parola.trim() &&
+      form.confirmaParola.trim() &&
+      form.parola !== form.confirmaParola
+    ) {
       newErrors.confirmaParola = "Parolele nu se potrivesc";
     }
-    
+
     // Company/PFA fields validation
-    if ((form.tip === "firma" || form.tip === "pfa")) {
-      if (!form.nume_firma.trim()) newErrors.nume_firma = "Numele firmei/PFA este obligatoriu";
+    if (form.tip === "firma" || form.tip === "pfa") {
+      if (!form.nume_firma.trim())
+        newErrors.nume_firma = "Numele firmei/PFA este obligatoriu";
       if (!form.cui.trim()) newErrors.cui = "CUI/CIF este obligatoriu";
     }
-    
+
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -71,7 +77,10 @@ function SignUp() {
 
   const trimiteCod = async () => {
     if (!validateForm()) {
-      afiseazaMesaj("Te rog completează toate câmpurile obligatorii!", "eroare");
+      afiseazaMesaj(
+        "Te rog completează toate câmpurile obligatorii!",
+        "eroare"
+      );
       return;
     }
 
@@ -99,7 +108,10 @@ function SignUp() {
 
   const confirmaCont = async () => {
     if (!form.cod.trim()) {
-      setErrors(prev => ({ ...prev, cod: "Codul de confirmare este obligatoriu" }));
+      setErrors((prev) => ({
+        ...prev,
+        cod: "Codul de confirmare este obligatoriu",
+      }));
       return;
     }
 
@@ -139,9 +151,11 @@ function SignUp() {
                 onChange={handleChange}
                 className={errors.nume ? "error" : ""}
               />
-              {errors.nume && <span className="field-error">{errors.nume}</span>}
+              {errors.nume && (
+                <span className="field-error">{errors.nume}</span>
+              )}
             </div>
-            
+
             <div className="input-group">
               <input
                 name="prenume"
@@ -150,10 +164,12 @@ function SignUp() {
                 onChange={handleChange}
                 className={errors.prenume ? "error" : ""}
               />
-              {errors.prenume && <span className="field-error">{errors.prenume}</span>}
+              {errors.prenume && (
+                <span className="field-error">{errors.prenume}</span>
+              )}
             </div>
           </div>
-          
+
           <div className="input-group">
             <input
               name="email"
@@ -162,9 +178,11 @@ function SignUp() {
               onChange={handleChange}
               className={errors.email ? "error" : ""}
             />
-            {errors.email && <span className="field-error">{errors.email}</span>}
+            {errors.email && (
+              <span className="field-error">{errors.email}</span>
+            )}
           </div>
-          
+
           <div className="form-row">
             <div className="input-group">
               <input
@@ -175,9 +193,11 @@ function SignUp() {
                 onChange={handleChange}
                 className={errors.parola ? "error" : ""}
               />
-              {errors.parola && <span className="field-error">{errors.parola}</span>}
+              {errors.parola && (
+                <span className="field-error">{errors.parola}</span>
+              )}
             </div>
-            
+
             <div className="input-group">
               <input
                 name="confirmaParola"
@@ -187,14 +207,16 @@ function SignUp() {
                 onChange={handleChange}
                 className={errors.confirmaParola ? "error" : ""}
               />
-              {errors.confirmaParola && <span className="field-error">{errors.confirmaParola}</span>}
+              {errors.confirmaParola && (
+                <span className="field-error">{errors.confirmaParola}</span>
+              )}
             </div>
           </div>
         </div>
 
         <div className="form-section business-info">
           <h3>Informații business</h3>
-          
+
           <div className="person-type-selector">
             <div className="person-type-option">
               <input
@@ -230,7 +252,9 @@ function SignUp() {
                   onChange={handleChange}
                   className={errors.nume_firma ? "error" : ""}
                 />
-                {errors.nume_firma && <span className="field-error">{errors.nume_firma}</span>}
+                {errors.nume_firma && (
+                  <span className="field-error">{errors.nume_firma}</span>
+                )}
               </div>
               <div className="input-group">
                 <input
@@ -240,7 +264,9 @@ function SignUp() {
                   onChange={handleChange}
                   className={errors.cui ? "error" : ""}
                 />
-                {errors.cui && <span className="field-error">{errors.cui}</span>}
+                {errors.cui && (
+                  <span className="field-error">{errors.cui}</span>
+                )}
               </div>
             </div>
           )}
@@ -261,7 +287,9 @@ function SignUp() {
                   onChange={handleChange}
                   className={errors.cod ? "error" : ""}
                 />
-                {errors.cod && <span className="field-error">{errors.cod}</span>}
+                {errors.cod && (
+                  <span className="field-error">{errors.cod}</span>
+                )}
               </div>
               <button onClick={confirmaCont} className="secondary-btn">
                 Confirmă cont

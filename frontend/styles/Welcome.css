@@ -10,7 +10,7 @@ body, html {
   height: 100%;
   width: 100%;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  overflow: hidden;
+  /* overflow: hidden; */
   scroll-behavior: smooth;
 }
 
@@ -20,7 +20,7 @@ body, html {
   position: relative;
   overflow: hidden;
   padding-bottom: 2rem;
-  height: auto;
+  /* height: auto; */
   display: block;
 }
 
