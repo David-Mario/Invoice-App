@@ -66,7 +66,7 @@ function AdaugaFactura() {
 
   const calculeazaTVA = (pret, cantitate) => {
     const valoare = pret * cantitate;
-    const tva = valoare * 0.19;
+    const tva = prestator.platitor_tva ? valoare * 0.19 : 0;
     return { valoare_tva: tva, valoare_totala: valoare + tva };
   };
 

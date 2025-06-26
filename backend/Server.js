@@ -52,7 +52,6 @@ export const Utilizator = sequelize.define("Utilizator", {
 
   tara:         { type: DataTypes.STRING, allowNull: true },
   oras:         { type: DataTypes.STRING, allowNull: true },
-  strada:       { type: DataTypes.STRING, allowNull: true },
   cod_postal:   { type: DataTypes.STRING, allowNull: true },
 
   localitate:   { type: DataTypes.STRING, allowNull: true },
@@ -103,12 +102,10 @@ export const Factura = sequelize.define("Factura", {
   cod_postal_prestator:       { type: DataTypes.STRING },
   judet_prestator:            { type: DataTypes.STRING },
   adresa_prestator:           { type: DataTypes.STRING },
-  adresa_completa_prestator:  { type: DataTypes.STRING },
   telefon_prestator:          { type: DataTypes.STRING },
   email_prestator:            { type: DataTypes.STRING },
   tara_prestator:             { type: DataTypes.STRING },
   oras_prestator:             { type: DataTypes.STRING },
-  strada_prestator:           { type: DataTypes.STRING },
 
   // Informații destinatar (beneficiar)
   beneficiar_cui:        { type: DataTypes.STRING, allowNull: false },
@@ -120,7 +117,6 @@ export const Factura = sequelize.define("Factura", {
   cod_postal_beneficiar:      { type: DataTypes.STRING },
   judet_beneficiar:           { type: DataTypes.STRING },
   adresa_beneficiar:          { type: DataTypes.STRING },
-  adresa_completa_beneficiar: { type: DataTypes.STRING },
   telefon_beneficiar:         { type: DataTypes.STRING },
   email_beneficiar:           { type: DataTypes.STRING },
 

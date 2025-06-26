@@ -60,7 +60,7 @@ function SignUp() {
     }
 
     // Company/PFA fields validation
-    if (form.tip === "firma" || form.tip === "pfa") {
+    if (form.tip === "srl" || form.tip === "pfa") {
       if (!form.nume_firma.trim())
         newErrors.nume_firma = "Numele firmei/PFA este obligatoriu";
       if (!form.cui.trim()) newErrors.cui = "CUI/CIF este obligatoriu";
@@ -221,13 +221,13 @@ function SignUp() {
             <div className="person-type-option">
               <input
                 type="radio"
-                id="firma"
+                id="srl"
                 name="tip"
-                value="firma"
-                checked={form.tip === "firma"}
+                value="srl"
+                checked={form.tip === "srl"}
                 onChange={handleChange}
               />
-              <label htmlFor="firma">Persoană juridică</label>
+              <label htmlFor="srl">Persoană juridică</label>
             </div>
             <div className="person-type-option">
               <input
@@ -242,7 +242,7 @@ function SignUp() {
             </div>
           </div>
 
-          {(form.tip === "firma" || form.tip === "pfa") && (
+          {(form.tip === "srl" || form.tip === "pfa") && (
             <div className="form-row">
               <div className="input-group">
                 <input

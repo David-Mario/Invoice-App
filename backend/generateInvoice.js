@@ -1,5 +1,34 @@
 import PDFDocument from 'pdfkit';
 
+function numarInLitere(numar) {
+  const units = ["zero", "unu", "doi", "trei", "patru", "cinci", "sase", "sapte", "opt", "noua"];
+  const feminineUnits = ["zero", "una", "doua", "trei", "patru", "cinci", "sase", "sapte", "opt", "noua"];
+  const tens = ["", "", "douazeci", "treizeci", "patruzeci", "cincizeci", "saizeci", "saptezeci", "optzeci", "nouazeci"];
+  const teens = ["zece", "unsprezece", "doisprezece", "treisprezece", "paisprezece", "cincisprezece", "saisprezece", "saptesprezece", "optsprezece", "nouasprezece"];
+
+  numar = Math.round(numar);
+
+  if (numar < 10) return units[numar];
+  if (numar < 20) return teens[numar - 10];
+  if (numar < 100) {
+    const zeci = Math.floor(numar / 10);
+    const unit = numar % 10;
+    return tens[zeci] + (unit > 0 ? ` si ${units[unit]}` : '');
+  }
+
+  if (numar < 1000) {
+    const sute = Math.floor(numar / 100);
+    const rest = numar % 100;
+    const suteText = sute === 1
+      ? "o suta"
+      : (sute === 2 ? "doua sute" : `${feminineUnits[sute]} sute`);
+
+    return suteText + (rest > 0 ? ` ${numarInLitere(rest)}` : "");
+  }
+
+  return "o mie sau mai mult";
+}
+
 export function genereazaFacturaPDF(factura, items, cuChitanta = false, res) {
   const doc = new PDFDocument({ margin: 40 });
   let buffers = [];
@@ -57,15 +86,6 @@ export function genereazaFacturaPDF(factura, items, cuChitanta = false, res) {
     currentY += 31;//20
   };
 
-  // === HEADER INFO ===
-  doc.fontSize(10).font('Helvetica')
-    // .text(`Furnizor:\n${factura.prestator_nume_firma}\nCUI/CIF: ${factura.prestator_cui}   R.C.: ${factura.numar_onrc_prestator || "-"}` +
-    //   `\nAdresa: ${factura.adresa_prestator}\nIBAN: ${factura.iban_prestator || "-"}\nBanca: ${factura.banca_prestator || "-"}`, {
-    //   continued: true
-    // })
-    // .moveUp()
-    // .text(`\n\nClient:\n${factura.beneficiar_nume_firma}\nCUI/CIF: ${factura.beneficiar_cui}   R.C.: ${factura.numar_onrc_beneficiar || "-"}` +
-    //   `\nAdresa: ${factura.adresa_beneficiar}`, { align: 'right' });
 
     // === HEADER INFO ===
 doc.fontSize(10).font('Helvetica');
@@ -73,14 +93,14 @@ doc.fontSize(10).font('Helvetica');
 const leftInfo = `Furnizor:
 ${factura.prestator_nume_firma}
 CUI/CIF: ${factura.prestator_cui}   R.C.: ${factura.numar_onrc_prestator || "-"}
-Adresa: ${factura.adresa_prestator}
+Adresa: ${factura.judet_prestator || ""}, ${factura.localitate_prestator || ""}, ${factura.adresa_prestator || "-"}
 IBAN: ${factura.iban_prestator || "-"}
 Banca: ${factura.banca_prestator || "-"}`;
 
 const rightInfo = `Client:
 ${factura.beneficiar_nume_firma}
 CUI/CIF: ${factura.beneficiar_cui}   R.C.: ${factura.numar_onrc_beneficiar || "-"}
-Adresa: ${factura.adresa_beneficiar}`;
+Adresa: ${factura.judet_beneficiar || ""}, ${factura.localitate_beneficiar || ""}, ${factura.adresa_beneficiar || "-"}`;
 
 // scrie furnizorul și clientul paralel pe pagină
 doc.text(leftInfo, startX, currentY);
@@ -137,17 +157,56 @@ doc.text(`VALOAREA TOTALA: ${factura.suma_totala.toFixed(2)} RON`, startX, doc.y
 doc.text("Semnatura de primire:", 370, doc.y);
 doc.text("____________________", 370, doc.y+10);
 
-  // === CHITANTA ===
-  if (cuChitanta) {
-    doc.addPage();
-    doc.fontSize(16).font('Helvetica-Bold').text("CHITANTA", { align: 'center' }).moveDown();
-    doc.fontSize(12).font('Helvetica').text(
-      `Am primit de la ${factura.beneficiar_nume_firma}, CUI ${factura.beneficiar_cui}, suma de ${factura.suma_totala} RON, ` +
-      `reprezentand contravaloarea facturii ${factura.serie} ${factura.numar} din ${factura.data_emitere}.`
-    );
-    doc.moveDown(2);
-    doc.text("CASIER: ____________________", { align: 'right' });
-  }
+
+
+ // === CHITANTA PE ACEEASI PAGINA ===
+if (cuChitanta) {
+  currentY = doc.y + 80;
+
+  // dreptunghi chitanță
+  doc.rect(startX - 5, currentY - 40, 520, 290).stroke();
+
+  // antet sus
+  doc
+    .font('Helvetica-Bold')
+    .fontSize(10)
+    .text("Unitatea", startX, currentY - 35)
+    .text(`${factura.prestator_nume_firma}`, startX, currentY - 22)
+    .font('Helvetica')
+    .text(`CUI/CIF: ${factura.prestator_cui}   R.C.: ${factura.numar_onrc_prestator || '-'}`, startX, currentY - 10)
+    .text(`Adresa: ${factura.adresa_prestator || '-'}, ${factura.cod_postal_prestator || ''}, jud. ${factura.judet_prestator || ''}`, startX, currentY + 2)
+    .text(`IBAN: ${factura.iban_prestator || '-'}`, startX, currentY + 14)
+    .text(`Banca: ${factura.banca_prestator || '-'}`, startX, currentY + 26);
+
+  // serie/număr în dreapta
+  doc
+    .font('Helvetica-Bold')
+    .text(`Seria  ${factura.serie}   Numarul ${factura.numar}`, startX + 300, currentY - 35);
+
+  currentY += 60;
+
+  // titlu CHITANTA
+  doc
+    .fontSize(14)
+    .font('Helvetica-Bold')
+    .text("Chitanta", startX, currentY, { align: "center", width: 500 })
+    .text(`Serie ${factura.serie}   Numar ${factura.numar}`, startX, currentY + 20, { align: "center", width: 500 })
+    .text(`Data ${factura.data_emitere}`, startX, currentY + 40, { align: "center", width: 500 });
+
+  currentY += 75;
+
+  // text principal
+  doc.font('Helvetica').fontSize(11);
+  doc.text(`Am primit de la  ${factura.beneficiar_nume_firma}, C.U.I./C.I.F. ${factura.beneficiar_cui}`, startX, currentY);
+  currentY = doc.y + 10;
+  doc.text(`Nr. Inreg in Reg.Com.: ${factura.numar_onrc_beneficiar || '-'}  Adresa: ${factura.adresa_beneficiar}, cod postal ${factura.cod_postal_beneficiar || '-'}, jud. ${factura.judet_beneficiar || '-'}`, startX, currentY);
+  currentY = doc.y + 10;
+  const sumaInLitere = numarInLitere(factura.suma_totala);
+doc.text(`Suma de ${factura.suma_totala.toFixed(2)} de lei, adica ${sumaInLitere} lei, reprezentand contravaloarea facturii ${factura.serie} ${factura.numar} din ${factura.data_emitere}.`, startX, currentY);
+
+  // casier
+  doc.text("CASIER,", startX + 410, currentY + 40);
+}
 
   doc.end();
 }

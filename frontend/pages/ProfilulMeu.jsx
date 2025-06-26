@@ -229,14 +229,6 @@ function ProfilulMeu() {
                 />
               </div>
               <div style={{ gridColumn: "1 / span 2" }}>
-                <label>Strada</label>
-                <input
-                  name="strada"
-                  value={form.strada || ""}
-                  onChange={handleChange}
-                />
-              </div>
-              <div style={{ gridColumn: "1 / span 2" }}>
                 <label>Adresă completă</label>
                 <input
                   name="adresa_completa"
@@ -264,10 +256,6 @@ function ProfilulMeu() {
               <div className="profil-camp">
                 <span className="profil-label">Cod poștal:</span>{" "}
                 {profil.cod_postal || "–"}
-              </div>
-              <div className="profil-camp" style={{ gridColumn: "1 / span 2" }}>
-                <span className="profil-label">Strada:</span>{" "}
-                {profil.strada || "–"}
               </div>
               <div className="profil-camp" style={{ gridColumn: "1 / span 2" }}>
                 <span className="profil-label">Adresă completă:</span>{" "}
